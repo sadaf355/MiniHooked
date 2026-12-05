@@ -1,0 +1,166 @@
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
+import { API_BASE } from "../config/api";
+import { OrderService } from "../services/OrderService";
+import { UploadService } from "../services/UploadService";
+import { formatPrice } from "../utils/formatters";
+import { useNotification } from "../hooks";
+export default function PaymentPage() {
+  const { id } = useParams(),
+    navigate = useNavigate(),
+    { showSuccess, showError } = useNotification();
+  const [order, setOrder] = useState(null),
+    [settings, setSettings] = useState(null),
+    [utr, setUtr] = useState(""),
+    [file, setFile] = useState(null),
+    [busy, setBusy] = useState(false),
+    [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let ok = true;
+    (async () => {
+      try {
+        const [o, s] = await Promise.all([
+          OrderService.getOrderById(id),
+          fetch(`${API_BASE}/settings`).then((x) => x.json()),
+        ]);
+        if (ok) {
+          setOrder(o);
+          setSettings(s.data?.settings || null);
+        }
+      } catch (e) {
+        if (ok) showError(e.message);
+      } finally {
+        if (ok) setLoading(false);
+      }
+    })();
+    return () => {
+      ok = false;
+    };
+  }, [id]);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!utr.trim()) {
+      showError("Enter your UTR/reference number.");
+      return;
+    }
+    setBusy(true);
+    try {
+      let screenshot = null;
+      if (file) {
+        screenshot = await UploadService.uploadPaymentProof(file);
+      }
+      await OrderService.submitPaymentProof(id, utr, screenshot);
+      showSuccess("Payment details submitted. The store will verify your payment.");
+      navigate("/customer/dashboard?tab=orders");
+    } catch (e) {
+      showError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (loading) return <div className="p-10">Loading payment details…</div>;
+  if (!order) return <div className="p-10">Order not found.</div>;
+  const vpa = settings?.upiVpa;
+  const payee = settings?.storeName || "Store";
+  const amount = Number(order.total || 0).toFixed(2);
+  const upi = `upi://pay?pa=${encodeURIComponent(vpa || "")}&pn=${encodeURIComponent(payee)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Order ${id}`)}`;
+  return (
+    <main className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
+      <header>
+        <h1 className="text-3xl font-serif font-normal">Complete UPI payment</h1>
+        <p className="text-sm text-light-text-muted mt-2">
+          Order #{id.slice(0, 8)} · Amount {formatPrice(order.total)}
+        </p>
+      </header>
+      {order.paymentStatus === "verification_pending" || order.paymentStatus === "paid" ? (
+        <section className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-6">
+          <h2 className="font-bold">Payment details submitted</h2>
+          <p className="text-sm mt-2">
+            Your payment is awaiting verification. Order confirmation will follow after the store
+            reviews the UTR.
+          </p>
+        </section>
+      ) : (
+        <>
+          <section className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-6 grid sm:grid-cols-2 gap-6 items-center">
+            <div>
+              <p className="text-xs uppercase text-light-text-muted">Pay exactly</p>
+              <p className="text-3xl font-bold my-2 text-light-text-main">{formatPrice(order.total)}</p>
+              <p className="text-sm text-light-text-main">
+                UPI ID: <b>{vpa || "Not configured by store"}</b>
+              </p>
+              {vpa && (
+                <a
+                  className="inline-flex items-center mt-4 rounded-full bg-primary hover:bg-primary-hover text-[#fbf6ee] px-5 min-h-11 text-sm font-bold"
+                  href={upi}
+                >
+                  Pay with UPI app
+                </a>
+              )}
+            </div>
+            {vpa ? (
+              <div
+                className="mx-auto rounded-2xl bg-[#fbf6ee] p-3 border border-light-border"
+                role="img"
+                aria-label="UPI QR code for exact order amount"
+              >
+                <QRCodeSVG value={upi} size={220} level="M" />
+              </div>
+            ) : (
+              <p className="text-sm text-primary dark:text-sand">
+                The store has not configured its UPI ID yet. Contact the store before transferring
+                money.
+              </p>
+            )}
+          </section>
+          {order.paymentRejectionReason && (
+            <p className="text-sm text-primary dark:text-blush">
+              Previous submission rejected: {order.paymentRejectionReason}
+            </p>
+          )}
+          <form
+            onSubmit={submit}
+            className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-6 space-y-4"
+          >
+            <h2 className="font-bold">Submit payment proof</h2>
+            <label className="block text-sm">
+              UTR / transaction reference
+              <input
+                value={utr}
+                onChange={(e) => setUtr(e.target.value)}
+                minLength={8}
+                maxLength={30}
+                required
+                className="block w-full mt-1 border border-light-border bg-bg-warm dark:bg-dark-surface rounded-xl p-3"
+                placeholder="Enter UTR"
+              />
+            </label>
+            <label className="block text-sm">
+              Payment screenshot (optional)
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(e) => {
+                  const picked = e.target.files?.[0] || null;
+                  if (picked && picked.size > 5 * 1024 * 1024) {
+                    showError("Screenshot must be 5 MB or smaller.");
+                    e.target.value = "";
+                    setFile(null);
+                  } else setFile(picked);
+                }}
+                className="block w-full mt-2"
+              />
+            </label>
+            <button
+              disabled={busy || !vpa}
+              className="rounded-full bg-primary hover:bg-primary-hover text-white px-6 min-h-11 text-sm font-bold disabled:opacity-50"
+            >
+              {busy ? "Submitting…" : "Submit for verification"}
+            </button>
+          </form>
+        </>
+      )}
+    </main>
+  );
+}

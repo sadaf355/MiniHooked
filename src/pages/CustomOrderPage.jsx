@@ -1,0 +1,216 @@
+import React, { useState } from "react";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth, useCustomer, useNotification } from "../hooks";
+import { Button, SectionHeader, Input, Dropdown, Breadcrumb } from "../components";
+import { FiEdit3, FiInfo } from "react-icons/fi";
+
+export const CustomOrderPage = () => {
+  usePageTitle("Custom orders");
+  const { user, isAuthenticated } = useAuth();
+  const { addCustomOrder } = useCustomer();
+  const { showSuccess, showError } = useNotification();
+  const navigate = useNavigate();
+
+  // Form states
+  const [productType, setProductType] = useState("plushies");
+  const [description, setDescription] = useState("");
+  const [colors, setColors] = useState("");
+  const [budget, setBudget] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [referenceUrl, setReferenceUrl] = useState("");
+  const [name, setName] = useState(user?.name || "");
+  const [email, setEmail] = useState(user?.email || "");
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleCustomOrderSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!isAuthenticated) {
+      showError("Please sign in to submit a custom order request.");
+      navigate("/login", { state: { from: "/custom-order" } });
+      return;
+    }
+
+    if (!name || !email || !description || !budget || !deadline) {
+      showError("Please complete all required fields.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const created = await addCustomOrder({
+        userId: user?.id || null,
+        name,
+        email,
+        productType,
+        description,
+        yarnColors: colors ? colors.split(",").map((c) => c.trim()) : [],
+        budget: parseFloat(budget),
+        deadline,
+        referenceImage: referenceUrl || null,
+      });
+
+      if (!created) {
+        showError("Could not submit your custom order request. Please try again.");
+        return;
+      }
+
+      showSuccess("Custom order inquiry sent! We will review and quote within 48h.");
+      setDescription("");
+      setColors("");
+      setBudget("");
+      setDeadline("");
+      setReferenceUrl("");
+      navigate("/customer/dashboard");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-10">
+      {/* Breadcrumbs */}
+      <div className="mb-6">
+        <Breadcrumb items={[{ label: "Custom Crochet Request", path: "/custom-order" }]} />
+      </div>
+
+      <SectionHeader
+        title="Custom Crochet Orders"
+        subtitle="Made-To-Order Design Studio"
+        align="center"
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start text-left">
+        {/* Left Column: Workflow Explanation */}
+        <div className="lg:col-span-1 border border-light-border bg-bg-soft/10 p-6 md:p-8 rounded-[2.5rem] space-y-6 dark:bg-dark-surface/20 dark:border-dark-border">
+          <h3 className="font-serif font-semibold text-xl text-light-text-main">
+            Custom Stitch Workflow
+          </h3>
+
+          <ol className="space-y-4 text-xs font-semibold uppercase tracking-wider text-light-text-muted list-decimal list-inside leading-relaxed">
+            <li className="text-light-text-main font-bold">
+              <span className="font-sans normal-case text-sm text-light-text-muted font-normal block pl-5 mt-1">
+                Submit details below including yarn color combinations, reference images, and
+                delivery targets.
+              </span>
+            </li>
+            <li className="text-light-text-main font-bold">
+              <span className="font-sans normal-case text-sm text-light-text-muted font-normal block pl-5 mt-1">
+                We review sizing and materials to issue a custom price quote in your inbox
+                within 48 hours.
+              </span>
+            </li>
+            <li className="text-light-text-main font-bold">
+              <span className="font-sans normal-case text-sm text-light-text-muted font-normal block pl-5 mt-1">
+                Once payment is confirmed, we pick the premium cotton threads and begin crocheting
+                step-by-step.
+              </span>
+            </li>
+            <li className="text-light-text-main font-bold">
+              <span className="font-sans normal-case text-sm text-light-text-muted font-normal block pl-5 mt-1">
+                We send work-in-progress photos for approval, wrap in custom papers, and ship to
+                your doorstep!
+              </span>
+            </li>
+          </ol>
+
+          <div className="p-4 border border-dashed border-light-border rounded-2xl flex items-start gap-2.5 text-xs text-light-text-muted dark:border-dark-border">
+            <FiInfo size={16} className="text-primary shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              Standard lead time is <strong>1 to 3 weeks</strong>. Larger giant plushies or themed
+              wedding bouquets may require sourcing specialty yarns.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Column: Inquiry Form */}
+        <div className="lg:col-span-2 p-6 md:p-8 border border-light-border rounded-[2.5rem] bg-bg-warm/40 dark:bg-dark-surface/15 dark:border-dark-border">
+          <form onSubmit={handleCustomOrderSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Your Full Name"
+                placeholder="Your full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+              <Input
+                label="Email Coordinates"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Dropdown
+                label="Product Category"
+                options={[
+                  { value: "plushies", label: "Animal Plushie" },
+                  { value: "flowers", label: "Single Potted Flower" },
+                  { value: "bouquets", label: "Floral Bouquet" },
+                  { value: "bags", label: "Crochet Bag / Tote" },
+                  { value: "keychains", label: "Bag Keychain Charm" },
+                  { value: "other", label: "Other / Novelty Design" },
+                ]}
+                value={productType}
+                onChange={setProductType}
+              />
+
+              <Input
+                label="Target Budget (₹)"
+                type="number"
+                placeholder="e.g. 50"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Reference Image URL"
+                placeholder="Paste Pinterest or Unsplash URL..."
+                value={referenceUrl}
+                onChange={(e) => setReferenceUrl(e.target.value)}
+              />
+
+              <Input
+                label="Target Deadline / Date"
+                type="date"
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
+                required
+              />
+            </div>
+
+            <Input
+              label="Color scheme selection (comma separated)"
+              placeholder="e.g. Lavender, Blush Pink, Off-White"
+              value={colors}
+              onChange={(e) => setColors(e.target.value)}
+            />
+
+            <Input
+              label="Describe details, dimensions, and loops texture"
+              type="textarea"
+              placeholder="Please describe sizes, facial expressions, collars, or specific wrap ribbons you prefer..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+            />
+
+            <Button type="submit" variant="primary" fullWidth size="lg" loading={isSubmitting}>
+              Submit Stitch Request
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+export default CustomOrderPage;

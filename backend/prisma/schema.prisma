@@ -1,0 +1,504 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// ENUMS DECLARATIONS
+// ==========================================
+
+enum UserRole {
+  ADMIN
+  CUSTOMER
+}
+
+enum ProductStatus {
+  ACTIVE
+  OUT_OF_STOCK
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  PAYMENT_VERIFICATION
+  CONFIRMED
+  PROCESSING
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURN_REQUESTED
+  RETURNED
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFICATION_PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  UPI
+  RAZORPAY
+  COD
+  BANK_TRANSFER
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  READY_FOR_CHECKOUT
+  COMPLETED
+}
+
+enum NotificationType {
+  ORDER
+  PAYMENT
+  CUSTOM_ORDER
+  SYSTEM
+  PROMOTION
+}
+
+// ==========================================
+// MODELS DECLARATIONS
+// ==========================================
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  email        String    @unique
+  password     String
+  phone        String?
+  profileImage String?
+  role         UserRole  @default(CUSTOMER)
+  isVerified   Boolean   @default(false)
+  isBlocked    Boolean   @default(false)
+  lastLogin    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  // Relationships
+  addresses           Address[]
+  orders              Order[]
+  reviews             Review[]
+  wishlist            Wishlist?
+  cart                Cart?
+  notifications       Notification[]
+  customOrderRequests CustomOrderRequest[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  returnRequests      OrderReturn[]
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Address {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  fullName  String
+  phone     String
+  house     String
+  street    String
+  area      String?
+  city      String
+  state     String
+  country   String   @default("India")
+  pincode   String
+  landmark  String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
+}
+
+model Category {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String        @unique
+  description  String?
+  image        String
+  displayOrder Int           @default(0)
+  status       ProductStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  // Relationships
+  products Product[]
+
+  @@index([slug])
+}
+
+model Product {
+  id            String        @id @default(uuid()) @db.Uuid
+  categoryId    String        @db.Uuid
+  name          String
+  slug          String        @unique
+  description   String?
+  material      String?
+  featured      Boolean       @default(false)
+  bestSeller    Boolean       @default(false)
+  newArrival    Boolean       @default(false)
+  status        ProductStatus @default(ACTIVE)
+  averageRating Float         @default(0.0)
+  reviewCount   Int           @default(0)
+  searchKeywords String[]     // Automatically populated search helper keywords list
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+
+  // Relationships
+  category Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants ProductVariant[]
+  images   ProductImage[]
+  reviews  Review[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([categoryId, status])
+}
+
+model ProductVariant {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @db.Uuid
+  color     String
+  size      String
+  price     Float
+  sku       String   @unique
+  barcode   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Shipping metrics parameters
+  weight    Float?
+  length    Float?
+  width     Float?
+  height    Float?
+
+  // Relationships
+  product       Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventory     Inventory?
+  orderItems    OrderItem[]
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+
+  @@index([productId, color, size])
+}
+
+model ProductImage {
+  id           String   @id @default(uuid()) @db.Uuid
+  productId    String   @db.Uuid
+  imageUrl     String
+  displayOrder Int      @default(0)
+  altText      String?
+  isPrimary    Boolean  @default(false) // Primary display flag for search and list cards
+  createdAt    DateTime @default(now())
+
+  // Relationships
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Inventory {
+  id                String   @id @default(uuid()) @db.Uuid
+  variantId         String   @unique @db.Uuid
+  quantity          Int      @default(0)
+  reservedQuantity  Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  lastUpdated       DateTime @default(now()) @updatedAt
+
+  // Relationships
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([quantity])
+}
+
+model Cart {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+}
+
+model CartItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  cartId       String   @db.Uuid
+  variantId    String   @db.Uuid
+  quantity     Int      @default(1)
+  priceAtAdded Float    // Frozen price parameter capture when added to cart
+  createdAt    DateTime @default(now())
+
+  // Relationships
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+model Wishlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  createdAt DateTime @default(now())
+
+  // Relationships
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wishlistItems WishlistItem[]
+}
+
+model WishlistItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  wishlistId String   @db.Uuid
+  variantId  String   @db.Uuid
+  createdAt  DateTime @default(now())
+
+  // Relationships
+  wishlist Wishlist       @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  variant  ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @db.Uuid
+  addressId      String        @db.Uuid
+  paymentMethod  PaymentMethod // Proper Payment enum type restriction
+  paymentStatus  PaymentStatus @default(PENDING)
+  orderStatus    OrderStatus   @default(PENDING)
+  trackingNumber String?
+  subtotal       Float
+  shippingCharge Float         @default(0.0)
+  discount       Float         @default(0.0)
+  tax            Float         @default(0.0)
+  totalAmount    Float
+  notes          String?
+  adminNotes     String? @db.Text
+  inventoryDeducted Boolean @default(false)
+  paymentUtr     String?
+  paymentScreenshot String?
+  paymentRejectionReason String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Relationships
+  user       User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  address    Address         @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
+  timeline   OrderTimeline[]
+  returnRequests OrderReturn[]
+
+  @@index([orderStatus])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model OrderItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  orderId   String   @db.Uuid
+  variantId String   @db.Uuid
+  quantity  Int
+  price     Float
+  createdAt DateTime @default(now())
+
+  // Relationships
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+}
+
+model OrderReturn {
+  id          String   @id @default(uuid()) @db.Uuid
+  orderId     String   @db.Uuid
+  userId      String   @db.Uuid
+  reason      String   @db.Text
+  details     String?  @db.Text
+  status      String   @default("PENDING")
+  adminNotes  String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([status, createdAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, expiresAt])
+}
+
+model OrderTimeline {
+  id        String      @id @default(uuid()) @db.Uuid
+  orderId   String      @db.Uuid
+  status    OrderStatus
+  message   String
+  createdAt DateTime    @default(now())
+
+  // Relationships
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  productId String       @db.Uuid
+  rating    Int
+  review    String
+  status    ReviewStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  deletedAt DateTime?
+
+  // Relationships
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([productId, status])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  title     String
+  message   String
+  type      NotificationType
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+model CustomOrderRequest {
+  id                  String        @id @default(uuid()) @db.Uuid
+  userId              String        @db.Uuid
+  referenceImage      String?
+  description         String
+  preferredColors     String[]
+  budget              Float
+  deadline            DateTime
+  estimatedPrice      Float?
+  estimatedCompletion DateTime?
+  adminNotes          String?
+  status              RequestStatus @default(PENDING)
+  
+  // Custom request status trackers
+  customerApproved    Boolean       @default(false)
+  adminAssignedDate   DateTime?
+  completedDate       DateTime?
+  
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @db.Timestamp(3) @updatedAt
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Coupon {
+  id             String    @id @default(uuid()) @db.Uuid
+  code           String    @unique
+  type           String
+  value          Float
+  minimumAmount  Float     @default(0.0)
+  maximumDiscount Float?
+  startDate      DateTime
+  endDate        DateTime
+  usageLimit     Int       @default(1)
+  usedCount      Int       @default(0)
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([code])
+}
+
+model StoreSetting {
+  id                String   @id @default(uuid()) @db.Uuid
+  storeName         String   @default("My Store")
+  tagline           String?
+  businessEmail     String?
+  businessPhone     String?
+  supportEmail      String?
+  logo              String?
+  favicon           String?
+  currency          String   @default("INR")
+  theme             String   @default("Light")
+  
+  instagram         String?
+  instagramUrl      String?
+  facebookUrl       String?
+  whatsappNumber    String?
+  upiVpa            String?
+  
+  shippingCharge    Float    @default(0)
+  freeShippingAbove Float    @default(0)
+  taxRate           Float    @default(0)
+  maintenanceMode   Boolean  @default(false)
+
+  shippingPolicy    String?  @db.Text
+  refundPolicy      String?  @db.Text
+  termsPolicy       String?  @db.Text
+  privacyPolicy     String?  @db.Text
+  aboutPolicy       String?  @db.Text
+  aboutImage        String?
+
+  heroSlides        Json?
+  highlights        Json?
+  faqs              Json?
+  instagramGallery  Json?
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
