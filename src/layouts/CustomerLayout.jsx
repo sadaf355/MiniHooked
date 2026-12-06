@@ -1,10 +1,13 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import { Navbar, Footer, ToastContainer, FloatingCartButton } from "../components";
+import { Navbar, Footer, ToastContainer, FloatingCartButton, StitchThread } from "../components";
 
 export const CustomerLayout = () => {
   return (
     <div className="relative flex flex-col min-h-screen overflow-x-clip">
+      {/* Decorative Scroll Thread (desktop >= 1280px only) */}
+      <StitchThread />
+
       {/* Sticky Global Navigation */}
       <Navbar />
 

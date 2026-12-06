@@ -19,6 +19,7 @@ export { StitchDivider } from "./StitchDivider";
 export { PageBanner } from "./PageBanner";
 export { YarnBallIcon } from "./YarnBallIcon";
 export { FloatingCartButton } from "./FloatingCartButton";
+export { StitchThread } from "./StitchThread";
 export {
   ProductCardSkeleton,
   CategoryTileSkeleton,
