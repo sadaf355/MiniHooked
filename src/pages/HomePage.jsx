@@ -105,11 +105,11 @@ export const HomePage = () => {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none top-1/2 -left-16 w-64 h-64 rounded-full bg-sage-soft/55 dark:bg-highlight/10 blur-3xl"
+          className="pointer-events-none absolute top-1/2 -left-16 w-64 h-64 rounded-full bg-sage-soft/55 dark:bg-highlight/10 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none bottom-4 right-1/3 w-56 h-56 rounded-full bg-lavender/45 dark:bg-lavender/5 blur-3xl"
+          className="pointer-events-none absolute bottom-4 right-1/3 w-56 h-56 rounded-full bg-lavender/45 dark:bg-lavender/5 blur-3xl"
         />
 
         <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-10">
