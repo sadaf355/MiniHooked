@@ -12,6 +12,9 @@ import apiRouter from "./routes/index.js";
 
 const app = express();
 
+// Trust first reverse proxy hop (Render) so req.ip and express-rate-limit read client IP safely
+app.set("trust proxy", 1);
+
 // 1. Setup Request Logging (Morgan + Winston)
 app.use(requestLogger);
 
