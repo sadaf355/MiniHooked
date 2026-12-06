@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth, useCustomer, useNotification } from "../hooks";
-import { Button, SectionHeader, Input, Dropdown, Breadcrumb } from "../components";
-import { FiEdit3, FiInfo } from "react-icons/fi";
+import { Button, PageBanner, Input, Dropdown } from "../components";
+import { FiInfo } from "react-icons/fi";
 
 export const CustomOrderPage = () => {
   usePageTitle("Custom orders");
@@ -70,22 +70,20 @@ export const CustomOrderPage = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-10">
-      {/* Breadcrumbs */}
-      <div className="mb-6">
-        <Breadcrumb items={[{ label: "Custom Crochet Request", path: "/custom-order" }]} />
-      </div>
-
-      <SectionHeader
-        title="Custom Crochet Orders"
-        subtitle="Made-To-Order Design Studio"
+    <div className="site-container py-8 md:py-12 space-y-8">
+      <PageBanner
         align="center"
+        breadcrumbs={[{ label: "Custom Crochet Request", path: "/custom-order" }]}
+        eyebrow="Made-to-order design studio"
+        title="Custom"
+        accent="crochet orders"
+        subtitle="Share your colours, size or idea and we'll craft it by hand."
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start text-left">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start text-left">
         {/* Left Column: Workflow Explanation */}
-        <div className="lg:col-span-1 border border-light-border bg-bg-soft/10 p-6 md:p-8 rounded-[2.5rem] space-y-6 dark:bg-dark-surface/20 dark:border-dark-border">
-          <h3 className="font-serif font-semibold text-xl text-light-text-main">
+        <div className="lg:col-span-1 border-2 border-dashed border-cherry/33 bg-cream p-6 md:p-8 rounded-[26px] space-y-6 dark:bg-dark-surface dark:border-dark-border">
+          <h3 className="font-serif font-bold text-[22px] text-light-text-main">
             Custom Stitch Workflow
           </h3>
 
@@ -116,8 +114,8 @@ export const CustomOrderPage = () => {
             </li>
           </ol>
 
-          <div className="p-4 border border-dashed border-light-border rounded-2xl flex items-start gap-2.5 text-xs text-light-text-muted dark:border-dark-border">
-            <FiInfo size={16} className="text-primary shrink-0 mt-0.5" />
+          <div className="p-4 border-2 border-dashed border-cherry/30 rounded-[16px] bg-ivory/70 dark:bg-dark-bg/50 flex items-start gap-2.5 text-xs text-light-text-muted dark:border-dark-border">
+            <FiInfo size={16} className="text-cherry dark:text-[#f27a8b] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               Standard lead time is <strong>1 to 3 weeks</strong>. Larger giant plushies or themed
               wedding bouquets may require sourcing specialty yarns.
@@ -126,7 +124,7 @@ export const CustomOrderPage = () => {
         </div>
 
         {/* Right Column: Inquiry Form */}
-        <div className="lg:col-span-2 p-6 md:p-8 border border-light-border rounded-[2.5rem] bg-bg-warm/40 dark:bg-dark-surface/15 dark:border-dark-border">
+        <div className="lg:col-span-2 p-6 md:p-8 border-2 border-dashed border-cherry/33 rounded-[26px] bg-cream dark:bg-dark-surface dark:border-dark-border">
           <form onSubmit={handleCustomOrderSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
@@ -164,7 +162,7 @@ export const CustomOrderPage = () => {
               <Input
                 label="Target Budget (₹)"
                 type="number"
-                placeholder="e.g. 50"
+                placeholder="e.g. 500"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 required
@@ -190,7 +188,7 @@ export const CustomOrderPage = () => {
 
             <Input
               label="Color scheme selection (comma separated)"
-              placeholder="e.g. Lavender, Blush Pink, Off-White"
+              placeholder="e.g. Blush Pink, Cherry Red, Ivory"
               value={colors}
               onChange={(e) => setColors(e.target.value)}
             />

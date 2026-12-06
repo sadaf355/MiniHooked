@@ -81,16 +81,16 @@ export const CategoryPage = () => {
 
   if (loading && !category) {
     return (
-      <div className="w-full max-w-7xl mx-auto px-6 md:px-10 py-10 space-y-8">
-        <div className="h-44 rounded-[2rem] bg-bg-soft dark:bg-dark-surface animate-pulse" />
-        <ProductGridSkeleton count={6} colsClass="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />
+      <div className="site-container py-10 space-y-8">
+        <div className="h-44 rounded-[26px] bg-cream dark:bg-dark-surface animate-pulse" />
+        <ProductGridSkeleton count={6} colsClass="grid-cols-2 md:grid-cols-3" />
       </div>
     );
   }
 
   if (!category) {
     return (
-      <div className="w-full max-w-7xl mx-auto px-6 py-20 text-center">
+      <div className="site-container py-20 text-center">
         <EmptyState
           title="Category not found"
           description="We could not find this collection."
@@ -128,8 +128,9 @@ export const CategoryPage = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 md:px-10 py-8 md:py-12 text-left space-y-8">
+    <div className="site-container py-8 md:py-12 text-left space-y-8">
       <PageBanner
+        align="center"
         breadcrumbs={[
           { label: "Collections", path: "/categories" },
           { label: category.name, path: `/category/${category.slug}` },
@@ -141,12 +142,41 @@ export const CategoryPage = () => {
         categoryName={category.image ? category.name : undefined}
       />
 
+      {/* Category Pill Switcher */}
+      {categories.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <Link
+            to="/shop"
+            className="min-h-11 inline-flex items-center px-[22px] py-2 rounded-full font-bold text-[15px] border-2 border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry transition-colors"
+          >
+            All
+          </Link>
+          {categories.map((c) => {
+            const active = c.id === category.id;
+            return (
+              <Link
+                key={c.id}
+                to={`/category/${c.slug}`}
+                className={cn(
+                  "min-h-11 inline-flex items-center px-[22px] py-2 rounded-full font-bold text-[15px] border-2 transition-colors",
+                  active
+                    ? "bg-cherry text-ivory border-cherry"
+                    : "border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry",
+                )}
+              >
+                {c.name}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: FILTERS PANEL */}
         <div className="lg:col-span-3 space-y-6">
-          <div className="p-6 border border-light-border bg-bg-soft/40 rounded-3xl dark:bg-dark-surface dark:border-dark-border shadow-xs">
-            <h3 className="font-serif font-semibold text-base text-light-text-main border-b pb-3.5 flex items-center justify-between dark:border-dark-border">
-              Filter By <FiSliders size={14} className="text-light-text-muted/60" />
+          <div className="p-6 border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream rounded-[26px] dark:bg-dark-surface shadow-xs">
+            <h3 className="font-serif font-bold text-lg text-light-text-main border-b-2 border-dashed border-cherry/20 pb-3.5 flex items-center justify-between dark:border-dark-border">
+              Filter By <FiSliders size={15} className="text-cherry dark:text-[#f27a8b]" />
             </h3>
 
             {/* Categories Tree */}
@@ -308,8 +338,9 @@ export const CategoryPage = () => {
 
             {/* Reset All */}
             <button
+              type="button"
               onClick={handleClearAll}
-              className="w-full min-h-11 py-2.5 mt-4 text-xs font-bold uppercase tracking-wider border border-primary/30 text-primary hover:bg-blush/40 rounded-xl cursor-pointer bg-bg-warm dark:bg-dark-bg transition-all"
+              className="w-full min-h-11 py-2.5 mt-4 text-xs font-bold uppercase tracking-wider border-2 border-dashed border-cherry/50 text-cherry dark:text-[#f27a8b] hover:bg-blush-soft dark:hover:bg-dark-surface-hover rounded-full cursor-pointer bg-ivory dark:bg-dark-bg transition-colors"
             >
               Clear All Filters
             </button>
@@ -319,7 +350,7 @@ export const CategoryPage = () => {
         {/* RIGHT COLUMN: CONTROLS & PRODUCTS GRID */}
         <div className="lg:col-span-9 space-y-8">
           {/* Filtering Summary control line */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-border pb-4 dark:border-dark-border">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-cherry/20 pb-4 dark:border-dark-border">
             <span className="text-xs text-light-text-muted font-bold uppercase tracking-wider">
               Showing {sortedProducts.length} of {categoryProducts.length} pieces
             </span>
@@ -332,7 +363,7 @@ export const CategoryPage = () => {
                 aria-label="Sort category products"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-11 text-xs bg-bg-warm text-light-text-main dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-full py-2 px-4 focus:outline-none"
+                className="min-h-11 text-sm font-semibold bg-white text-light-text-main dark:bg-dark-surface border-2 border-walnut/20 dark:border-dark-border rounded-full py-2 px-4 focus:border-cherry focus:outline-none"
               >
                 <option value="newest">Newest First</option>
                 <option value="price-low">Price: Low to High</option>
@@ -342,9 +373,9 @@ export const CategoryPage = () => {
             </div>
           </div>
 
-          {/* Products Grid */}
+          {/* Products Grid (staggered like Home) */}
           {loading ? (
-            <ProductGridSkeleton count={6} colsClass="grid-cols-1 sm:grid-cols-2 md:grid-cols-3" />
+            <ProductGridSkeleton count={6} colsClass="grid-cols-2 md:grid-cols-3" />
           ) : sortedProducts.length === 0 ? (
             <EmptyState
               title="No matching pieces"
@@ -356,9 +387,17 @@ export const CategoryPage = () => {
               }
             />
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-              {sortedProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-x-[14px] gap-y-[34px] md:gap-x-6 md:gap-y-10 items-start">
+              {sortedProducts.map((p, idx) => (
+                <div
+                  key={p.id}
+                  className={cn(
+                    idx % 2 === 1 && "mt-[26px] md:mt-0",
+                    idx % 3 === 1 && "md:mt-[30px]",
+                  )}
+                >
+                  <ProductCard product={p} />
+                </div>
               ))}
             </div>
           )}

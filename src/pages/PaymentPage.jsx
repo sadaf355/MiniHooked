@@ -67,32 +67,40 @@ export default function PaymentPage() {
   const upi = `upi://pay?pa=${encodeURIComponent(vpa || "")}&pn=${encodeURIComponent(payee)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Order ${id}`)}`;
   return (
     <main className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
-      <header>
-        <h1 className="text-3xl font-serif font-normal">Complete UPI payment</h1>
-        <p className="text-sm text-light-text-muted mt-2">
+      <header className="text-center md:text-left">
+        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-light-text-main">
+          Complete <span className="it">UPI payment</span>
+        </h1>
+        <p className="text-[15px] text-light-text-muted mt-2">
           Order #{id.slice(0, 8)} · Amount {formatPrice(order.total)}
         </p>
       </header>
       {order.paymentStatus === "verification_pending" || order.paymentStatus === "paid" ? (
-        <section className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-6">
-          <h2 className="font-bold">Payment details submitted</h2>
-          <p className="text-sm mt-2">
+        <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6">
+          <h2 className="text-[22px] font-serif font-bold text-light-text-main">
+            Payment details submitted
+          </h2>
+          <p className="text-[16px] text-light-text-muted mt-2">
             Your payment is awaiting verification. Order confirmation will follow after the store
             reviews the UTR.
           </p>
         </section>
       ) : (
         <>
-          <section className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-6 grid sm:grid-cols-2 gap-6 items-center">
+          <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6 grid sm:grid-cols-2 gap-6 items-center">
             <div>
-              <p className="text-xs uppercase text-light-text-muted">Pay exactly</p>
-              <p className="text-3xl font-bold my-2 text-light-text-main">{formatPrice(order.total)}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-light-text-muted">
+                Pay exactly
+              </p>
+              <p className="text-[30px] font-serif font-bold my-2 text-cherry dark:text-[#f27a8b]">
+                {formatPrice(order.total)}
+              </p>
               <p className="text-sm text-light-text-main">
                 UPI ID: <b>{vpa || "Not configured by store"}</b>
               </p>
               {vpa && (
                 <a
-                  className="inline-flex items-center mt-4 rounded-full bg-primary hover:bg-primary-hover text-[#fbf6ee] px-5 min-h-11 text-sm font-bold"
+                  className="inline-flex items-center mt-4 rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-6 min-h-11 text-sm font-bold transition-colors"
                   href={upi}
                 >
                   Pay with UPI app
@@ -101,30 +109,32 @@ export default function PaymentPage() {
             </div>
             {vpa ? (
               <div
-                className="mx-auto rounded-2xl bg-[#fbf6ee] p-3 border border-light-border"
+                className="mx-auto rounded-[20px] bg-ivory p-4 border-2 border-walnut/15"
                 role="img"
                 aria-label="UPI QR code for exact order amount"
               >
                 <QRCodeSVG value={upi} size={220} level="M" />
               </div>
             ) : (
-              <p className="text-sm text-primary dark:text-sand">
+              <p className="text-sm text-cherry dark:text-[#f27a8b] font-semibold">
                 The store has not configured its UPI ID yet. Contact the store before transferring
                 money.
               </p>
             )}
           </section>
           {order.paymentRejectionReason && (
-            <p className="text-sm text-primary dark:text-blush">
+            <p className="text-sm font-bold text-cherry dark:text-[#f27a8b]">
               Previous submission rejected: {order.paymentRejectionReason}
             </p>
           )}
           <form
             onSubmit={submit}
-            className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-6 space-y-4"
+            className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6 space-y-4"
           >
-            <h2 className="font-bold">Submit payment proof</h2>
-            <label className="block text-sm">
+            <h2 className="text-[22px] font-serif font-bold text-light-text-main">
+              Submit payment proof
+            </h2>
+            <label className="block text-sm font-semibold text-light-text-main">
               UTR / transaction reference
               <input
                 value={utr}
@@ -132,11 +142,11 @@ export default function PaymentPage() {
                 minLength={8}
                 maxLength={30}
                 required
-                className="block w-full mt-1 border border-light-border bg-bg-warm dark:bg-dark-surface rounded-xl p-3"
+                className="block w-full mt-1.5 min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 text-light-text-main focus:border-cherry focus:outline-none"
                 placeholder="Enter UTR"
               />
             </label>
-            <label className="block text-sm">
+            <label className="block text-sm font-semibold text-light-text-main">
               Payment screenshot (optional)
               <input
                 type="file"
@@ -149,12 +159,12 @@ export default function PaymentPage() {
                     setFile(null);
                   } else setFile(picked);
                 }}
-                className="block w-full mt-2"
+                className="block w-full mt-2 text-sm text-light-text-muted"
               />
             </label>
             <button
               disabled={busy || !vpa}
-              className="rounded-full bg-primary hover:bg-primary-hover text-white px-6 min-h-11 text-sm font-bold disabled:opacity-50"
+              className="rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-7 py-3 min-h-11 text-sm font-bold disabled:opacity-50 transition-colors cursor-pointer"
             >
               {busy ? "Submitting…" : "Submit for verification"}
             </button>

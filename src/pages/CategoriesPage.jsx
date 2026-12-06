@@ -13,7 +13,7 @@ import {
 } from "../components";
 import { fadeUpInView } from "../animations";
 
-const TILE_TONES = ["bg-blush", "bg-sage-soft", "bg-lavender", "bg-sand"];
+const TILE_TONES = ["bg-blush", "bg-oat", "bg-blush-soft", "bg-cream"];
 
 export const CategoriesPage = () => {
   usePageTitle("Categories");
@@ -39,8 +39,9 @@ export const CategoriesPage = () => {
 
   return (
     <div className="flex flex-col w-full bg-bg-warm dark:bg-dark-bg text-left">
-      <div className="max-w-7xl mx-auto w-full px-6 md:px-10 pt-8 md:pt-12">
+      <div className="site-container pt-8 md:pt-12">
         <PageBanner
+          align="center"
           breadcrumbs={[{ label: "Collections", path: "/categories" }]}
           eyebrow="Browse collections"
           title="Shop by"
@@ -50,7 +51,7 @@ export const CategoriesPage = () => {
       </div>
 
       {/* CATEGORIES GRID */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-24 w-full">
+      <section className="site-container py-16 md:py-24">
         {loading ? (
           <CategoryGridSkeleton count={6} />
         ) : categories.length === 0 ? (
@@ -66,14 +67,13 @@ export const CategoriesPage = () => {
         ) : (
           <motion.div
             {...fadeUpInView}
-            className="flex flex-wrap justify-center gap-6 md:gap-8"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-6"
           >
             {categories.map((cat) => (
               <CategoryTile
                 key={cat.id}
                 category={cat}
                 count={categoryCounts[cat.id]}
-                className="w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1.334rem)] lg:w-[calc(25%-1.5rem)]"
               />
             ))}
           </motion.div>
@@ -86,15 +86,15 @@ export const CategoriesPage = () => {
           <section className="bg-bg-soft dark:bg-dark-surface/60 py-16 md:py-20 w-full">
             <motion.div
               {...fadeUpInView}
-              className="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+              className="site-container grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
             >
               {highlights.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-4 rounded-3xl border-2 border-dashed border-light-border dark:border-dark-border bg-bg-warm/90 dark:bg-dark-bg/80 p-5"
+                  className="flex items-center gap-4 rounded-[26px] border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-bg/80 p-5"
                 >
                   <span
-                    className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-lg text-ink ${TILE_TONES[idx % TILE_TONES.length]}`}
+                    className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-lg text-walnut ${TILE_TONES[idx % TILE_TONES.length]}`}
                     aria-hidden="true"
                   >
                     {item.icon}
@@ -117,26 +117,22 @@ export const CategoriesPage = () => {
       )}
 
       {/* CUSTOM ORDER BANNER */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-20 w-full">
+      <section className="w-full bg-walnut text-ivory py-16 md:py-20 mt-8">
         <motion.div
           {...fadeUpInView}
-          className="relative rounded-[2.5rem] border-2 border-dashed border-light-border dark:border-dark-border overflow-hidden bg-bg-soft/60 dark:bg-dark-surface p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6"
+          className="site-container flex flex-col md:flex-row md:items-center justify-between gap-6"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none -top-12 right-10 absolute w-48 h-48 rounded-full bg-blush/50 dark:bg-primary/10 blur-2xl"
-          />
-          <div className="relative z-10 max-w-xl space-y-2">
-            <span className="text-xs uppercase tracking-[0.16em] font-bold text-highlight block">
+          <div className="max-w-xl space-y-2">
+            <span className="text-xs uppercase tracking-[0.16em] font-bold text-blush block">
               Made to order
             </span>
-            <h2 className="text-2xl md:text-4xl font-serif font-normal text-light-text-main leading-snug">
-              Looking for custom <em className="italic text-primary font-normal">colours</em> or sizing?
+            <h2 className="font-serif font-bold text-ivory leading-snug">
+              Looking for custom <span className="it !text-blush">colours</span> or sizing?
             </h2>
           </div>
-          <Link to="/custom-order" className="relative z-10 inline-block shrink-0">
-            <Button variant="primary" size="lg">
-              Start custom order
+          <Link to="/custom-order" className="inline-block shrink-0">
+            <Button variant="soft" size="lg">
+              Start a custom order
             </Button>
           </Link>
         </motion.div>

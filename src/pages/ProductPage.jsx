@@ -26,30 +26,33 @@ import { cn } from "../utils/cn";
 import { ReviewService } from "../services";
 
 const COLOR_TOKEN_MAP = {
-  terracotta: "var(--color-primary)",
-  rust: "var(--color-primary-hover)",
-  clay: "var(--color-secondary)",
-  cream: "var(--color-bg-warm)",
-  ivory: "var(--color-bg-warm)",
-  white: "var(--color-bg-warm)",
-  oatmeal: "var(--color-bg-soft)",
-  sand: "var(--color-sand)",
-  beige: "var(--color-sand)",
-  sage: "var(--color-sage-soft)",
-  mint: "var(--color-sage-soft)",
-  green: "var(--color-highlight)",
-  olive: "var(--color-highlight)",
+  cherry: "var(--color-cherry)",
+  crimson: "var(--color-cherry-deep)",
+  red: "var(--color-cherry)",
+  rust: "var(--color-cherry-deep)",
+  clay: "var(--color-blush)",
+  cream: "var(--color-cream)",
+  ivory: "var(--color-ivory)",
+  white: "var(--color-cream)",
+  oatmeal: "var(--color-oat)",
+  oat: "var(--color-oat)",
+  sand: "var(--color-oat)",
+  beige: "var(--color-oat)",
+  sage: "var(--color-sage)",
+  mint: "var(--color-sage)",
+  green: "var(--color-sage)",
+  olive: "var(--color-sage)",
   blush: "var(--color-blush)",
   pink: "var(--color-blush)",
-  rose: "var(--color-secondary)",
-  lavender: "var(--color-lavender)",
-  lilac: "var(--color-lavender)",
-  purple: "var(--color-lavender)",
-  brown: "var(--color-ink)",
-  espresso: "var(--color-ink)",
-  chocolate: "var(--color-ink)",
-  ink: "var(--color-ink)",
-  black: "var(--color-ink)",
+  rose: "var(--color-blush)",
+  lilac: "#C8A2C8",
+  purple: "#8E6BA8",
+  brown: "var(--color-walnut)",
+  walnut: "var(--color-walnut)",
+  espresso: "var(--color-walnut)",
+  chocolate: "var(--color-walnut)",
+  ink: "var(--color-walnut)",
+  black: "var(--color-walnut)",
 };
 
 const resolveColorSwatch = (colorName = "") => {
@@ -60,7 +63,7 @@ const resolveColorSwatch = (colorName = "") => {
   if (typeof CSS !== "undefined" && CSS.supports?.("color", key)) {
     return key;
   }
-  return "var(--color-sand)";
+  return "var(--color-oat)";
 };
 
 const DARK_SWATCH_KEYS = ["terracotta", "rust", "green", "olive", "brown", "espresso", "chocolate", "ink", "black"];
@@ -365,7 +368,7 @@ export const ProductPage = () => {
         {/* Left: 1:1 Ecommerce Image Slider + All Thumbnails */}
         <div className="lg:col-span-6 space-y-4">
           <div
-            className="relative aspect-square w-full rounded-3xl overflow-hidden bg-blush knit border border-light-border dark:border-dark-border select-none"
+            className="relative aspect-square w-full rounded-[20px] overflow-hidden bg-oat knit border border-light-border dark:border-dark-border select-none stitch-photo-frame"
             tabIndex={galleryImages.length > 1 ? 0 : undefined}
             onKeyDown={(e) => {
               if (galleryImages.length <= 1) return;
@@ -493,8 +496,8 @@ export const ProductPage = () => {
               className={cn(
                 "inline-flex items-center rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider",
                 inStock
-                  ? "bg-sage-soft text-highlight dark:bg-dark-surface dark:text-sage-soft"
-                  : "bg-blush text-primary dark:bg-dark-surface dark:text-blush",
+                  ? "bg-blush-soft text-walnut border border-walnut/15 dark:bg-dark-surface dark:text-[#f5ebdd]"
+                  : "bg-walnut text-ivory",
               )}
             >
               {inStock ? "In stock" : "Sold out"}
@@ -502,23 +505,23 @@ export const ProductPage = () => {
           </div>
 
           {/* Serif Product Name */}
-          <h1 className="text-3xl sm:text-4xl font-serif font-normal text-light-text-main leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-light-text-main leading-tight">
             {product.name}
           </h1>
 
-          {/* Review Summary + Link to Reviews Section */}
+          {/* Price in Lora 700 30px cherry + Review Summary */}
           <div className="flex flex-wrap items-center gap-4">
-            <span className="text-2xl font-serif font-semibold text-light-text-main">
+            <span className="text-[30px] font-serif font-bold text-cherry dark:text-[#f27a8b] leading-none">
               {formatPrice(activePrice)}
             </span>
             <span className="h-5 w-px bg-light-border dark:bg-dark-border" aria-hidden="true" />
             <a
               href="#reviews"
-              className="min-h-11 inline-flex items-center gap-1.5 text-sm text-light-text-muted hover:text-primary transition-colors underline-offset-4 hover:underline"
+              className="min-h-11 inline-flex items-center gap-1.5 text-sm text-light-text-muted hover:text-cherry transition-colors underline-offset-4 hover:underline"
             >
               {productReviews.length > 0 ? (
                 <>
-                  <FiStar className="fill-primary text-primary" size={16} />
+                  <FiStar className="fill-cherry text-cherry dark:fill-[#f27a8b] dark:text-[#f27a8b]" size={16} />
                   <strong className="text-light-text-main">{avgRating}</strong>
                   <span>({productReviews.length} reviews)</span>
                 </>
@@ -530,21 +533,21 @@ export const ProductPage = () => {
 
           {/* Description */}
           {product.description && (
-            <p className="text-sm sm:text-base text-light-text-muted leading-relaxed">
+            <p className="text-[17px] text-light-text-muted leading-relaxed">
               {product.description}
             </p>
           )}
 
-          {/* Colour Selector (44px round chips + selected colour name) */}
+          {/* Colour Selector (dashed pills filling walnut when selected) */}
           {colorOptions.length > 0 && (
             <div className="space-y-2.5">
-              <div className="text-sm font-medium text-light-text-main">
+              <div className="text-sm font-bold text-light-text-main">
                 Colour:{" "}
                 <span className="text-light-text-muted font-normal">
                   {selectedColor || colorOptions[0]}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-3" role="group" aria-label="Select colour">
+              <div className="flex flex-wrap gap-2.5" role="group" aria-label="Select colour">
                 {colorOptions.map((col) => {
                   const active = selectedColor === col;
                   return (
@@ -552,27 +555,20 @@ export const ProductPage = () => {
                       key={col}
                       type="button"
                       onClick={() => handleSelectColor(col)}
-                      aria-label={`Colour ${col}`}
                       aria-pressed={active}
-                      title={col}
                       className={cn(
-                        "w-11 h-11 min-w-11 min-h-11 rounded-full border-2 transition-transform cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-primary",
+                        "min-h-11 px-4 py-1.5 rounded-full text-sm font-bold border-2 transition-colors cursor-pointer inline-flex items-center gap-2",
                         active
-                          ? "border-primary scale-105 ring-2 ring-primary/30"
-                          : "border-light-border hover:scale-105 dark:border-dark-border",
+                          ? "bg-walnut text-ivory border-walnut"
+                          : "border-dashed border-walnut/45 dark:border-dark-border bg-cream dark:bg-dark-surface text-light-text-main hover:border-cherry",
                       )}
-                      style={{ backgroundColor: resolveColorSwatch(col) }}
                     >
-                      {active && (
-                        <FiCheck
-                          size={16}
-                          className={cn(
-                            "drop-shadow-xs",
-                            isDarkSwatch(col) ? "text-[#fbf6ee]" : "text-ink",
-                          )}
-                          aria-hidden="true"
-                        />
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className="w-4 h-4 rounded-full border border-walnut/25 shrink-0"
+                        style={{ backgroundColor: resolveColorSwatch(col) }}
+                      />
+                      <span>{col}</span>
                     </button>
                   );
                 })}
@@ -580,10 +576,10 @@ export const ProductPage = () => {
             </div>
           )}
 
-          {/* Size Selector (only if product has meaningful sizes) */}
+          {/* Size Selector (dashed pills filling walnut when selected) */}
           {sizeOptions.length > 0 && (
             <div className="space-y-2.5">
-              <div className="text-sm font-medium text-light-text-main">
+              <div className="text-sm font-bold text-light-text-main">
                 Size:{" "}
                 <span className="text-light-text-muted font-normal">
                   {selectedSize || sizeOptions[0]}
@@ -599,10 +595,10 @@ export const ProductPage = () => {
                       onClick={() => handleSelectSize(sz)}
                       aria-pressed={active}
                       className={cn(
-                        "min-h-11 px-5 rounded-full text-sm font-medium border transition-colors cursor-pointer",
+                        "min-h-11 px-5 rounded-full text-sm font-bold border-2 transition-colors cursor-pointer",
                         active
-                          ? "bg-primary text-[#fbf6ee] border-primary"
-                          : "bg-bg-soft text-light-text-main border-light-border hover:border-primary dark:bg-dark-surface dark:border-dark-border",
+                          ? "bg-walnut text-ivory border-walnut"
+                          : "border-dashed border-walnut/45 dark:border-dark-border bg-cream dark:bg-dark-surface text-light-text-main hover:border-cherry",
                       )}
                     >
                       {sz}
@@ -613,12 +609,11 @@ export const ProductPage = () => {
             </div>
           )}
 
-          {/* Quantity Stepper + Add to Cart + Wishlist Heart */}
-          <div className="space-y-4 pt-2">
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Rounded Quantity Stepper (44px buttons) */}
+          {/* Quantity Stepper (40px blush circle buttons inside 44px tap area) + Full-width Primary Button */}
+          <div className="space-y-3.5 pt-2">
+            <div className="flex items-center justify-between gap-4">
               <div
-                className="inline-flex items-center rounded-full border border-light-border bg-bg-soft dark:bg-dark-surface dark:border-dark-border"
+                className="inline-flex items-center gap-2"
                 role="group"
                 aria-label="Quantity"
               >
@@ -627,12 +622,14 @@ export const ProductPage = () => {
                   onClick={() => handleQtyChange(-1)}
                   disabled={!inStock || quantity <= 1}
                   aria-label="Decrease quantity"
-                  className="w-11 h-11 min-w-11 min-h-11 rounded-full inline-flex items-center justify-center text-light-text-main hover:bg-bg-warm/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group/qty"
                 >
-                  <FiMinus size={16} />
+                  <span className="w-10 h-10 rounded-full bg-blush group-hover/qty:bg-blush-soft text-walnut inline-flex items-center justify-center transition-colors">
+                    <FiMinus size={16} />
+                  </span>
                 </button>
                 <span
-                  className="w-10 text-center text-sm font-bold text-light-text-main select-none"
+                  className="w-10 text-center text-base font-bold text-light-text-main select-none"
                   aria-live="polite"
                 >
                   {quantity}
@@ -642,42 +639,49 @@ export const ProductPage = () => {
                   onClick={() => handleQtyChange(1)}
                   disabled={!inStock || (maxStock > 0 && quantity >= maxStock)}
                   aria-label="Increase quantity"
-                  className="w-11 h-11 min-w-11 min-h-11 rounded-full inline-flex items-center justify-center text-light-text-main hover:bg-bg-warm/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group/qty"
                 >
-                  <FiPlus size={16} />
+                  <span className="w-10 h-10 rounded-full bg-blush group-hover/qty:bg-blush-soft text-walnut inline-flex items-center justify-center transition-colors">
+                    <FiPlus size={16} />
+                  </span>
                 </button>
               </div>
 
-              {/* Terracotta Add to Cart Pill */}
-              <Button
-                type="button"
-                variant="primary"
-                onClick={handleAddToCart}
-                disabled={!inStock || isAdding}
-                loading={isAdding}
-                iconLeft={<FiShoppingCart size={16} />}
-                className="flex-1 min-w-[180px] min-h-11 rounded-full bg-primary hover:bg-primary-hover text-[#fbf6ee] font-bold text-sm px-6"
-              >
-                {inStock ? "Add to cart" : "Sold out"}
-              </Button>
-
-              {/* Wishlist Heart Button (44px) */}
               <button
                 type="button"
                 onClick={handleWishlist}
                 aria-label={liked ? "Remove from wishlist" : "Save to wishlist"}
                 aria-pressed={liked}
-                className="w-11 h-11 min-w-11 min-h-11 rounded-full border border-light-border bg-bg-warm hover:bg-bg-soft text-light-text-main inline-flex items-center justify-center transition-colors cursor-pointer dark:bg-dark-surface dark:border-dark-border"
+                className="min-w-11 min-h-11 px-4 rounded-full border-2 border-dashed border-walnut/35 dark:border-dark-border bg-cream dark:bg-dark-surface text-light-text-main hover:border-cherry inline-flex items-center justify-center gap-2 text-sm font-bold transition-colors cursor-pointer"
               >
-                <FiHeart className={cn("w-5 h-5", liked && "fill-primary text-primary")} />
+                <FiHeart
+                  className={cn("w-4 h-4", liked && "fill-cherry text-cherry dark:fill-[#f27a8b] dark:text-[#f27a8b]")}
+                />
+                <span>{liked ? "Saved" : "Save"}</span>
               </button>
             </div>
 
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              onClick={handleAddToCart}
+              disabled={!inStock || isAdding}
+              loading={isAdding}
+              iconLeft={<FiShoppingCart size={18} />}
+            >
+              {inStock ? "Add to cart" : "Sold out"}
+            </Button>
+
             {inStock && maxStock <= 5 && (
-              <p className="text-xs text-primary font-medium">
+              <p className="text-xs text-cherry dark:text-[#f27a8b] font-bold">
                 Only {maxStock} left in stock
               </p>
             )}
+
+            <p className="text-xs text-light-text-muted">
+              Handmade with care · Processed in 4–5 days after UPI confirmation
+            </p>
 
             {/* WhatsApp Outline Button (only if WhatsApp number is set in Settings) */}
             {whatsappUrl && (
@@ -685,7 +689,7 @@ export const ProductPage = () => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full min-h-11 rounded-full border-[1.5px] border-light-text-main text-light-text-main hover:bg-bg-soft inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold transition-colors dark:border-dark-border dark:hover:bg-dark-surface"
+                className="w-full min-h-11 rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-bold transition-colors"
               >
                 <FiMessageCircle size={18} />
                 <span>Ask about this piece on WhatsApp</span>
@@ -699,7 +703,7 @@ export const ProductPage = () => {
       {detailRows.length > 0 && (
         <section
           aria-label="Product details"
-          className="border-t border-light-border dark:border-dark-border pt-8 divide-y divide-light-border dark:divide-dark-border"
+          className="border-t-2 border-dashed border-cherry/25 dark:border-dark-border pt-8 divide-y-2 divide-dashed divide-cherry/20 dark:divide-dark-border"
         >
           {detailRows.map((row) => (
             <div
@@ -753,7 +757,7 @@ export const ProductPage = () => {
         {showReviewForm && (
           <form
             onSubmit={handleSubmitReview}
-            className="p-6 rounded-3xl bg-bg-soft border border-light-border dark:bg-dark-surface dark:border-dark-border space-y-4 max-w-2xl"
+            className="p-6 rounded-[26px] bg-cream border-2 border-dashed border-cherry/33 dark:bg-dark-surface dark:border-dark-border space-y-4 max-w-2xl"
           >
             <div className="space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-light-text-muted block">

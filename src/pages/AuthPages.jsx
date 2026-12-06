@@ -70,11 +70,13 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto px-6 py-10 bg-bg-warm/65 border border-light-border rounded-[2.5rem] shadow-md backdrop-blur-md text-left dark:bg-dark-surface/40 dark:border-dark-border">
+    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-serif font-semibold text-light-text-main">Welcome back</h1>
-        <p className="text-xs text-light-text-muted mt-2">
-          Stitch into your cozy account or access the admin portal.
+        <h1 className="text-3xl font-serif font-bold text-light-text-main">
+          Welcome <span className="it">back</span>
+        </h1>
+        <p className="text-sm text-light-text-muted mt-2">
+          Sign in to your account or open the admin panel.
         </p>
       </div>
 
@@ -202,11 +204,13 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto px-6 py-10 bg-bg-warm/65 border border-light-border rounded-[2.5rem] shadow-md backdrop-blur-md text-left dark:bg-dark-surface/40 dark:border-dark-border">
+    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-serif font-semibold text-light-text-main">Create Account</h1>
-        <p className="text-xs text-light-text-muted mt-2">
-          Join {storeName} to save designs, track custom work, and check out easily.
+        <h1 className="text-3xl font-serif font-bold text-light-text-main">
+          Create <span className="it">account</span>
+        </h1>
+        <p className="text-sm text-light-text-muted mt-2">
+          Join {storeName} to save pieces, track custom work, and check out easily.
         </p>
       </div>
 
@@ -308,17 +312,19 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto px-6 py-10 bg-bg-warm/65 border border-light-border rounded-[2.5rem] shadow-md backdrop-blur-md text-left dark:bg-dark-surface/40 dark:border-dark-border">
+    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-serif font-semibold text-light-text-main">Reset Password</h1>
-        <p className="text-xs text-light-text-muted mt-2">
-          Forgot your security loop? We will send instructions.
+        <h1 className="text-3xl font-serif font-bold text-light-text-main">
+          Reset <span className="it">password</span>
+        </h1>
+        <p className="text-sm text-light-text-muted mt-2">
+          Enter your email to receive reset instructions.
         </p>
       </div>
 
       {isSubmitted ? (
         <div className="space-y-6 text-center">
-          <div className="text-5xl text-highlight">✉️</div>
+          <div className="text-5xl text-cherry dark:text-[#f27a8b]">✉️</div>
           <h3 className="font-serif font-semibold text-xl text-light-text-main">
             Instructions Sent!
           </h3>
@@ -392,7 +398,7 @@ export const ResetPasswordPage = () => {
     }
   };
   return (
-    <div className="w-full max-w-md mx-auto px-6 py-10 bg-bg-warm/65 border border-light-border rounded-[2.5rem] shadow-md text-left">
+    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <h1 className="text-3xl font-serif font-semibold mb-2">Choose a new password</h1>
       <p className="text-xs text-light-text-muted mb-6">
         Your reset link is valid for 30 minutes and can only be used once.

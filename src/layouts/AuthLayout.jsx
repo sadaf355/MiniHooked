@@ -2,23 +2,24 @@ import React from "react";
 import { Outlet, Link } from "react-router-dom";
 import { FiChevronLeft, FiSun, FiMoon } from "react-icons/fi";
 import { useTheme, useSettings } from "../hooks";
-import { ToastContainer } from "../components";
+import { ToastContainer, YarnBallIcon } from "../components";
 
 export const AuthLayout = () => {
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
   const { settings } = useSettings();
-  const storeName = settings?.storeName || "Store";
+  const storeName = settings?.storeName || "MiniHooked";
 
   return (
     <div className="min-h-screen bg-bg-warm flex flex-col transition-colors dark:bg-dark-bg">
       {/* Mini Auth Navbar */}
-      <header className="min-h-16 flex items-center justify-between px-6 md:px-12 w-full max-w-7xl mx-auto">
+      <header className="min-h-[68px] flex items-center justify-between site-container border-b-2 border-dashed border-cherry/30 dark:border-dark-border">
         <Link
           to="/"
-          className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-light-text-muted hover:text-primary transition-colors"
+          className="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-colors"
         >
           <FiChevronLeft size={16} />
-          Back to Home
+          <YarnBallIcon size={28} />
+          <span>{storeName}</span>
         </Link>
         <button
           onClick={toggleTheme}

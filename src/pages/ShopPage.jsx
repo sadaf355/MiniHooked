@@ -9,7 +9,7 @@ import {
   Button,
   ProductGridSkeleton,
 } from "../components";
-import { FiSliders, FiX, FiSearch } from "react-icons/fi";
+import { FiX, FiSearch } from "react-icons/fi";
 import { formatPrice } from "../utils/formatters";
 import { cn } from "../utils/cn";
 
@@ -48,15 +48,15 @@ export const ShopPage = () => {
     }
   }, [location.search]);
 
-  // Constants
+  // Swatch filter constants (using palette tokens, no leftover old hex tokens)
   const colors = [
-    { name: "Dusty Rose", hex: "#B9726D" },
-    { name: "Blush Pink", hex: "#E29792" },
-    { name: "Soft Pink", hex: "#F7CDC9" },
-    { name: "Sage Green", hex: "#7E9F8E" },
-    { name: "Warm White", hex: "#FCF6F5" },
-    { name: "Cream", hex: "#FDF4E5" },
-    { name: "Lavender", hex: "#D6C7E2" },
+    { name: "Cherry", hex: "var(--color-cherry)" },
+    { name: "Blush", hex: "var(--color-blush)" },
+    { name: "Soft Pink", hex: "var(--color-blush-soft)" },
+    { name: "Oatmeal", hex: "var(--color-oat)" },
+    { name: "Ivory", hex: "var(--color-ivory)" },
+    { name: "Cream", hex: "var(--color-cream)" },
+    { name: "Walnut", hex: "var(--color-walnut)" },
   ];
 
   const materials = ["Cotton Yarn", "Velvet Yarn", "Acrylic Yarn", "Organic Wool"];
@@ -194,8 +194,9 @@ export const ShopPage = () => {
   }, [filteredProducts, sortBy]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 md:px-10 py-8 md:py-12 text-left space-y-8">
+    <div className="site-container py-8 md:py-12 text-left space-y-8">
       <PageBanner
+        align="center"
         breadcrumbs={[{ label: "Shop", path: "/shop" }]}
         eyebrow={settings?.tagline || "Small batch crochet"}
         title={searchQuery ? "Search" : "Shop"}
@@ -207,12 +208,48 @@ export const ShopPage = () => {
         }
       />
 
+      {/* Category Pill Switcher */}
+      {categories.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("all")}
+            className={cn(
+              "min-h-11 px-[22px] py-2 rounded-full font-bold text-[15px] border-2 transition-colors cursor-pointer",
+              selectedCategory === "all"
+                ? "bg-cherry text-ivory border-cherry"
+                : "border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry",
+            )}
+          >
+            All
+          </button>
+          {categories.map((cat) => {
+            const active = selectedCategory === cat.slug;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={cn(
+                  "min-h-11 px-[22px] py-2 rounded-full font-bold text-[15px] border-2 transition-colors cursor-pointer",
+                  active
+                    ? "bg-cherry text-ivory border-cherry"
+                    : "border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry",
+                )}
+              >
+                {cat.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Main double-column workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: REFINE SIDEBAR FILTER */}
         <aside className="lg:col-span-3 space-y-6">
-          <div className="p-6 border border-light-border bg-bg-soft/40 rounded-3xl dark:bg-dark-surface dark:border-dark-border shadow-xs space-y-5">
-            <h3 className="font-serif font-semibold text-base text-light-text-main border-b pb-3 flex items-center justify-between dark:border-dark-border">
+          <div className="p-6 border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream rounded-[26px] dark:bg-dark-surface shadow-xs space-y-5">
+            <h3 className="font-serif font-bold text-lg text-light-text-main border-b-2 border-dashed border-cherry/20 pb-3 flex items-center justify-between dark:border-dark-border">
               Refine Your Search
             </h3>
 
@@ -386,8 +423,9 @@ export const ShopPage = () => {
             </div>
 
             <button
+              type="button"
               onClick={handleResetFilters}
-              className="w-full min-h-11 py-2.5 mt-4 text-xs font-bold uppercase tracking-wider border border-primary/30 text-primary hover:bg-blush/40 rounded-xl cursor-pointer bg-bg-warm dark:bg-dark-bg transition-all"
+              className="w-full min-h-11 py-2.5 mt-4 text-xs font-bold uppercase tracking-wider border-2 border-dashed border-cherry/50 text-cherry dark:text-[#f27a8b] hover:bg-blush-soft dark:hover:bg-dark-surface-hover rounded-full cursor-pointer bg-ivory dark:bg-dark-bg transition-colors"
             >
               Clear All Filters
             </button>
@@ -403,16 +441,17 @@ export const ShopPage = () => {
             </span>
             <input
               type="text"
-              placeholder="Search teddy bear, bouquet, bag..."
+              placeholder="Search crochet bouquets, keychains..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-11 pl-11 pr-11 py-3 border border-light-border bg-bg-warm text-light-text-main placeholder:text-light-text-muted rounded-2xl dark:bg-dark-surface dark:border-dark-border focus:ring-1 focus:ring-primary focus:outline-none text-xs"
+              className="w-full min-h-11 pl-11 pr-11 py-2.5 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface text-light-text-main placeholder:text-light-text-muted/70 rounded-[14px] focus:border-cherry dark:focus:border-[#f27a8b] focus:outline-none text-[15px]"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
-                className="min-w-11 min-h-11 absolute inset-y-0 right-0 flex items-center justify-center text-light-text-muted hover:text-primary cursor-pointer"
+                className="min-w-11 min-h-11 absolute inset-y-0 right-0 flex items-center justify-center text-light-text-muted hover:text-cherry cursor-pointer"
               >
                 <FiX size={16} />
               </button>
@@ -420,7 +459,7 @@ export const ShopPage = () => {
           </div>
 
           {/* Filtering Summary control line */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-border pb-4 dark:border-dark-border">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-cherry/20 pb-4 dark:border-dark-border">
             <span className="text-xs text-light-text-muted font-bold uppercase tracking-wider">
               {searchQuery ? `Search results for "${searchQuery}"` : "Shop All Categories"}
               <span className="ml-2 font-normal text-light-text-muted font-mono">
@@ -429,21 +468,23 @@ export const ShopPage = () => {
             </span>
 
             <div className="flex items-center gap-3">
-              <div className="flex border border-light-border dark:border-dark-border rounded-xl overflow-hidden bg-bg-warm dark:bg-dark-surface text-xs select-none">
+              <div className="flex border-2 border-walnut/20 dark:border-dark-border rounded-full overflow-hidden bg-white dark:bg-dark-surface text-xs select-none">
                 <button
+                  type="button"
                   onClick={() => setIsGrid(true)}
                   className={cn(
-                    "min-h-11 min-w-11 px-3 py-1 hover:bg-bg-soft/50 cursor-pointer",
-                    isGrid ? "bg-blush/60 dark:bg-dark-surface-hover text-primary font-bold" : "text-light-text-muted",
+                    "min-h-11 min-w-11 px-4 py-1 cursor-pointer transition-colors",
+                    isGrid ? "bg-cherry text-ivory font-bold" : "text-light-text-muted hover:bg-cream",
                   )}
                 >
                   Grid
                 </button>
                 <button
+                  type="button"
                   onClick={() => setIsGrid(false)}
                   className={cn(
-                    "min-h-11 min-w-11 px-3 py-1 hover:bg-bg-soft/50 cursor-pointer",
-                    !isGrid ? "bg-blush/60 dark:bg-dark-surface-hover text-primary font-bold" : "text-light-text-muted",
+                    "min-h-11 min-w-11 px-4 py-1 cursor-pointer transition-colors",
+                    !isGrid ? "bg-cherry text-ivory font-bold" : "text-light-text-muted hover:bg-cream",
                   )}
                 >
                   List
@@ -454,7 +495,7 @@ export const ShopPage = () => {
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-11 text-xs font-bold uppercase tracking-wider bg-bg-warm text-light-text-main dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-full py-2 px-4 focus:outline-none"
+                className="min-h-11 text-xs font-bold uppercase tracking-wider bg-white text-light-text-main dark:bg-dark-surface border-2 border-walnut/20 dark:border-dark-border rounded-full py-2 px-4 focus:border-cherry focus:outline-none"
               >
                 <option value="relevance">Relevance</option>
                 <option value="best-selling">Featured</option>
@@ -481,39 +522,40 @@ export const ShopPage = () => {
           ) : (
             <div
               className={cn(
-                isGrid ? "grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6" : "space-y-4",
+                isGrid
+                  ? "grid grid-cols-2 md:grid-cols-3 gap-x-[14px] gap-y-[34px] md:gap-x-6 md:gap-y-10 items-start"
+                  : "space-y-4",
               )}
             >
-              {sortedProducts.map((p) => {
+              {sortedProducts.map((p, idx) => {
                 if (!isGrid) {
-                  // LIST VIEW
                   return (
                     <div
                       key={p.id}
                       onClick={() => navigate(`/product/${p.id}`)}
-                      className="group border border-light-border dark:border-dark-border rounded-3xl p-4 bg-bg-warm dark:bg-dark-surface hover:shadow-md transition-all flex items-center gap-4 text-left cursor-pointer"
+                      className="group border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[26px] p-4 bg-cream dark:bg-dark-surface hover:shadow-md transition-all flex items-center gap-4 text-left cursor-pointer"
                     >
-                      <div className="w-20 h-24 rounded-2xl overflow-hidden bg-blush knit flex-shrink-0 flex items-center justify-center">
+                      <div className="w-20 h-20 rounded-[16px] overflow-hidden bg-oat knit flex-shrink-0 flex items-center justify-center relative stitch-photo-frame">
                         {p.image || p.images?.[0] ? (
                           <img
                             src={p.image || p.images?.[0]}
                             alt={p.name}
                             width={160}
-                            height={192}
+                            height={160}
                             loading="lazy"
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="font-serif text-xl text-ink/70 dark:text-blush">
+                          <span className="font-serif text-xl text-walnut dark:text-dark-text-main">
                             {(p.name || "M").slice(0, 1).toUpperCase()}
                           </span>
                         )}
                       </div>
                       <div className="flex-1 min-w-0 space-y-1">
-                        <span className="text-[11px] text-highlight uppercase font-bold tracking-widest">
+                        <span className="text-[11px] text-light-text-muted uppercase font-bold tracking-widest">
                           {p.category}
                         </span>
-                        <h4 className="font-serif font-normal text-base text-light-text-main group-hover:text-primary transition-colors truncate">
+                        <h4 className="font-serif italic font-medium text-lg text-light-text-main group-hover:text-cherry dark:group-hover:text-[#f27a8b] transition-colors truncate">
                           {p.name}
                         </h4>
                         <p className="text-xs text-light-text-muted line-clamp-1 font-normal">
@@ -521,13 +563,14 @@ export const ShopPage = () => {
                         </p>
                       </div>
                       <div className="text-right flex flex-col items-end gap-2">
-                        <span className="text-base font-sans font-bold text-light-text-main">
+                        <span className="text-base font-serif font-bold text-cherry dark:text-[#f27a8b]">
                           {formatPrice(p.price)}
                         </span>
                         <button
+                          type="button"
                           onClick={(e) => handleAddToCart(e, p)}
                           disabled={!p.inStock}
-                          className="bg-primary hover:bg-primary-hover text-[#fbf6ee] px-4 min-h-11 rounded-full text-xs font-bold cursor-pointer active:scale-[0.98] disabled:opacity-50"
+                          className="bg-cherry hover:bg-cherry-deep text-ivory px-4 min-h-11 rounded-full text-xs font-bold cursor-pointer active:scale-[0.98] disabled:opacity-50"
                         >
                           {p.inStock ? "Add to cart" : "Sold out"}
                         </button>
@@ -536,8 +579,17 @@ export const ShopPage = () => {
                   );
                 }
 
-                // UNIFIED GRID CARD
-                return <ProductCard key={p.id} product={p} />;
+                return (
+                  <div
+                    key={p.id}
+                    className={cn(
+                      idx % 2 === 1 && "mt-[26px] md:mt-0",
+                      idx % 3 === 1 && "md:mt-[30px]",
+                    )}
+                  >
+                    <ProductCard product={p} />
+                  </div>
+                );
               })}
             </div>
           )}

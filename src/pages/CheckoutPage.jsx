@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Navigate, useNavigate, Link } from "react-router-dom";
 import { useAuth, useCart, useOrders, useNotification, useSettings } from "../hooks";
-import { Input, Button } from "../components";
+import { Input, Button, PageBanner, YarnBallIcon } from "../components";
 import { formatPrice } from "../utils/formatters";
 import { FiLock, FiPlus } from "react-icons/fi";
 import { cn } from "../utils/cn";
@@ -132,35 +132,23 @@ export const CheckoutPage = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-10 bg-bg-warm/15 text-left space-y-8">
+    <div className="site-container py-8 md:py-12 text-left space-y-8">
       {/* 1. SECURE CHECKOUT HEADER BANNER */}
-      <div className="relative rounded-[2.5rem] overflow-hidden border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface shadow-xs flex flex-col md:flex-row items-stretch min-h-[12rem]">
-        <div className="p-8 flex-1 flex flex-col justify-center space-y-2">
-          <div className="text-[10px] md:text-xs font-semibold text-light-text-muted flex items-center gap-1.5">
-            <Link to="/" className="hover:text-primary transition-colors">
-              Home
-            </Link>
-            <span>&gt;</span>
-            <Link to="/cart" className="hover:text-primary transition-colors">
-              Cart
-            </Link>
-            <span>&gt;</span>
-            <span className="text-light-text-main font-bold">Checkout</span>
+      <PageBanner
+        breadcrumbs={[
+          { label: "Cart", path: "/cart" },
+          { label: "Checkout", path: "/checkout" },
+        ]}
+        eyebrow="Secure checkout"
+        title="Complete your"
+        accent="order"
+        subtitle="Select your delivery address and pay smoothly with UPI."
+        rightSlot={
+          <div className="w-20 h-20 rounded-full bg-blush-soft dark:bg-dark-bg grid place-items-center">
+            <YarnBallIcon size={44} />
           </div>
-          <h1 className="text-3xl font-serif font-normal text-light-text-main leading-none mt-2 flex items-center gap-2">
-            Checkout <FiLock className="text-light-text-muted/65" size={20} />
-          </h1>
-        </div>
-
-        <div className="w-full md:w-2/5 min-h-[8rem] md:min-h-auto relative bg-blush knit dark:bg-dark-surface-hover border-t md:border-t-0 md:border-l border-light-border dark:border-dark-border overflow-hidden">
-          <div
-            className="absolute inset-0 grid place-items-center text-5xl"
-            aria-label="Checkout image placeholder"
-          >
-            🧶
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* 2. STEPS AND FORM WORKSPACE */}
       <form
@@ -170,9 +158,9 @@ export const CheckoutPage = () => {
         {/* LEFT COLUMN: MULTI-STEP PANELS */}
         <div className="lg:col-span-8 space-y-6">
           {/* Step 1: Shipping Information */}
-          <div className="p-6 border border-light-border bg-bg-soft/40 rounded-3xl dark:bg-dark-surface dark:border-dark-border shadow-xs space-y-5">
-            <h3 className="font-serif font-normal text-base text-light-text-main border-b border-light-border dark:border-dark-border pb-3 flex items-center gap-3">
-              <span className="w-6 h-6 rounded-full bg-primary text-[#fbf6ee] flex items-center justify-center text-xs font-bold font-sans">
+          <div className="p-6 border-2 border-dashed border-cherry/33 bg-cream rounded-[26px] dark:bg-dark-surface dark:border-dark-border shadow-xs space-y-5">
+            <h3 className="font-serif font-bold text-[22px] text-light-text-main border-b-2 border-dashed border-cherry/20 dark:border-dark-border pb-3 flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-cherry text-ivory flex items-center justify-center text-sm font-bold font-sans">
                 1
               </span>
               Shipping Information
@@ -314,9 +302,9 @@ export const CheckoutPage = () => {
           </div>
 
           {/* Step 2: Payment Method */}
-          <div className="p-6 border border-light-border bg-bg-soft/40 rounded-3xl dark:bg-dark-surface dark:border-dark-border shadow-xs space-y-5">
-            <h3 className="font-serif font-normal text-base text-light-text-main border-b border-light-border dark:border-dark-border pb-3 flex items-center gap-3">
-              <span className="w-6 h-6 rounded-full bg-primary text-[#fbf6ee] flex items-center justify-center text-xs font-bold font-sans">
+          <div className="p-6 border-2 border-dashed border-cherry/33 bg-cream rounded-[26px] dark:bg-dark-surface dark:border-dark-border shadow-xs space-y-5">
+            <h3 className="font-serif font-bold text-[22px] text-light-text-main border-b-2 border-dashed border-cherry/20 dark:border-dark-border pb-3 flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-cherry text-ivory flex items-center justify-center text-sm font-bold font-sans">
                 2
               </span>
               Payment Method
@@ -327,10 +315,10 @@ export const CheckoutPage = () => {
                 <label
                   key={opt.value}
                   className={cn(
-                    "p-4 border rounded-2xl cursor-pointer text-xs relative flex items-center justify-between transition-all",
+                    "p-4 border-2 rounded-[16px] cursor-pointer text-xs relative flex items-center justify-between transition-all",
                     paymentMethod === opt.value
-                      ? "border-primary bg-blush/35 dark:bg-dark-surface-hover"
-                      : "border-light-border dark:border-dark-border",
+                      ? "border-cherry bg-blush-soft/50 dark:bg-dark-surface-hover"
+                      : "border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg",
                   )}
                 >
                   <div className="flex items-center gap-3">
@@ -340,11 +328,11 @@ export const CheckoutPage = () => {
                       checked={paymentMethod === opt.value}
                       disabled={opt.value === "UPI" && !settings?.upiVpa}
                       onChange={() => setPaymentMethod(opt.value)}
-                      className="text-primary focus:ring-primary w-4 h-4 cursor-pointer disabled:opacity-40"
+                      className="text-cherry focus:ring-cherry w-4 h-4 cursor-pointer disabled:opacity-40"
                     />
                     <div className="text-left">
-                      <strong className="text-light-text-main block">{opt.title}</strong>
-                      <span className="text-[10px] text-light-text-muted block mt-0.5">
+                      <strong className="text-sm text-light-text-main block">{opt.title}</strong>
+                      <span className="text-xs text-light-text-muted block mt-0.5">
                         {opt.value === "UPI" && !settings?.upiVpa
                           ? "Unavailable until the store configures its UPI ID in Settings."
                           : opt.subtitle}
@@ -359,75 +347,75 @@ export const CheckoutPage = () => {
 
         {/* RIGHT COLUMN: ORDER SUMMARY */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="p-6 border border-light-border dark:border-dark-border rounded-3xl bg-bg-soft/40 dark:bg-dark-surface shadow-xs space-y-5">
-            <div className="flex justify-between items-center border-b pb-3.5">
-              <h3 className="font-serif font-normal text-base text-light-text-main">
+          <div className="p-6 border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[26px] bg-cream dark:bg-dark-surface shadow-xs space-y-5">
+            <div className="flex justify-between items-center border-b-2 border-dashed border-cherry/20 pb-3.5">
+              <h3 className="font-serif font-bold text-[22px] text-light-text-main">
                 Order Summary
               </h3>
               <Link
                 to="/cart"
-                className="text-[10px] font-bold text-primary uppercase tracking-wider hover:underline"
+                className="text-xs font-bold text-cherry dark:text-[#f27a8b] uppercase tracking-wider hover:underline"
               >
                 ✏️ Edit Cart
               </Link>
             </div>
 
-            <div className="space-y-4 max-h-48 overflow-y-auto mb-4 border-b pb-4 dark:border-dark-border pr-1">
+            <div className="space-y-4 max-h-48 overflow-y-auto mb-4 border-b-2 border-dashed border-cherry/20 pb-4 dark:border-dark-border pr-1">
               {cartItems.map(({ product, quantity }) => (
                 <div key={product.id} className="flex gap-3 items-center text-xs">
                   {product.images?.[0] ? (
                     <img
                       src={product.images[0]}
                       alt=""
-                      className="w-10 h-10 object-cover rounded-lg border flex-shrink-0"
+                      className="w-11 h-11 object-cover rounded-[12px] border border-walnut/15 flex-shrink-0"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-lg border bg-blush knit flex items-center justify-center text-xs font-serif text-ink/60 flex-shrink-0">
+                    <div className="w-11 h-11 rounded-[12px] border border-walnut/15 bg-oat knit flex items-center justify-center text-xs font-serif font-bold text-walnut flex-shrink-0">
                       {(product.name || "M").slice(0, 1).toUpperCase()}
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-serif font-normal text-light-text-main truncate">
+                    <h4 className="font-serif italic font-medium text-sm text-light-text-main truncate">
                       {product.name}
                     </h4>
-                    <span className="text-light-text-muted block text-[10px] mt-0.5">
+                    <span className="text-light-text-muted block text-xs mt-0.5">
                       Qty: {quantity}
                     </span>
                   </div>
-                  <span className="font-serif font-normal text-light-text-main">
+                  <span className="font-bold text-sm text-light-text-main">
                     {formatPrice(product.price * quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-3 text-xs text-light-text-muted border-b pb-4 mb-4 dark:border-dark-border">
+            <div className="space-y-3 text-sm text-light-text-muted">
               <div className="flex justify-between">
                 <span>Subtotal ({cartItems.reduce((acc, i) => acc + i.quantity, 0)} items)</span>
-                <span className="font-semibold text-light-text-main">
+                <span className="font-bold text-light-text-main">
                   {formatPrice(cartSubtotal)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Shipping</span>
-                <span className="font-semibold text-light-text-main">
+                <span className="font-bold text-light-text-main">
                   {isFreeShipping ? "Free Shipping" : formatPrice(shipping)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Estimated Tax</span>
-                <span className="font-semibold text-light-text-main">{formatPrice(tax)}</span>
+                <span className="font-bold text-light-text-main">{formatPrice(tax)}</span>
               </div>
             </div>
 
-            <div className="flex justify-between items-baseline mb-4">
-              <span className="font-semibold text-xs text-light-text-main">Total Amount</span>
-              <span className="font-serif font-normal text-xl text-light-text-main">
+            <div className="pt-4 border-t-[3px] border-walnut dark:border-dark-text-main flex justify-between items-baseline">
+              <span className="font-serif font-bold text-[22px] text-light-text-main">Total</span>
+              <span className="font-serif font-bold text-[26px] text-cherry dark:text-[#f27a8b]">
                 {formatPrice(cartTotal)}
               </span>
             </div>
 
-            <div className="bg-bg-soft p-3.5 rounded-2xl border text-[9px] font-bold text-light-text-muted space-y-1 text-center">
+            <div className="bg-blush-soft dark:bg-dark-bg p-3.5 rounded-full border border-cherry/20 text-xs font-bold text-walnut dark:text-dark-text-main text-center">
               <span>
                 {isFreeShipping
                   ? "🎉 You've unlocked FREE shipping!"
