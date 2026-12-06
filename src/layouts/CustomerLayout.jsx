@@ -4,7 +4,7 @@ import { Navbar, Footer, ToastContainer, FloatingCartButton, StitchThread } from
 
 export const CustomerLayout = () => {
   return (
-    <div className="relative flex flex-col min-h-screen overflow-x-clip">
+    <div className="relative flex flex-col min-h-dvh overflow-x-clip">
       {/* Decorative Scroll Thread (desktop >= 1280px only) */}
       <StitchThread />
 

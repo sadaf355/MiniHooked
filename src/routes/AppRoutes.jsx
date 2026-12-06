@@ -64,7 +64,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg-warm dark:bg-dark-bg">
+      <div className="min-h-dvh flex items-center justify-center bg-bg-warm dark:bg-dark-bg">
         <LoadingSpinner size="lg" />
       </div>
     );
@@ -84,7 +84,7 @@ const AdminRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg-warm dark:bg-dark-bg">
+      <div className="min-h-dvh flex items-center justify-center bg-bg-warm dark:bg-dark-bg">
         <LoadingSpinner size="lg" />
       </div>
     );
@@ -107,7 +107,7 @@ const GuestRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg-warm dark:bg-dark-bg">
+      <div className="min-h-dvh flex items-center justify-center bg-bg-warm dark:bg-dark-bg">
         <LoadingSpinner size="lg" />
       </div>
     );

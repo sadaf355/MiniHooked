@@ -15,12 +15,15 @@ export const Drawer = ({
 }) => {
   useEffect(() => {
     if (isOpen) {
+      document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "unset";
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = "unset";
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     };
   }, [isOpen]);
 
@@ -68,7 +71,7 @@ export const Drawer = ({
             animate="visible"
             exit="exit"
             className={cn(
-              "fixed top-0 bottom-0 z-50 flex flex-col w-full h-full bg-ivory shadow-2xl dark:bg-dark-surface",
+              "fixed top-0 bottom-0 z-50 flex flex-col w-[min(100vw,28rem)] h-dvh max-h-dvh bg-ivory shadow-2xl dark:bg-dark-surface",
               placement === "right" ? "right-0" : "left-0",
               sizes[size],
               placement === "right"
@@ -91,7 +94,7 @@ export const Drawer = ({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
           </motion.div>
         </div>
       )}

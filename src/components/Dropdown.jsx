@@ -49,7 +49,7 @@ export const Dropdown = ({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "w-full min-h-11 rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface px-4 py-2.5 text-[15px] text-left flex justify-between items-center text-light-text-main transition-colors focus:border-cherry dark:focus:border-[#f27a8b] cursor-pointer",
+          "w-full min-h-11 rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface px-4 py-2.5 text-base sm:text-[15px] text-left flex justify-between items-center text-light-text-main transition-colors focus:border-cherry dark:focus:border-[#f27a8b] cursor-pointer",
           isOpen && "border-cherry dark:border-[#f27a8b]",
           error && "border-cherry",
           className,
@@ -76,7 +76,7 @@ export const Dropdown = ({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="absolute left-0 right-0 z-50 mt-1 max-h-60 overflow-auto rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface py-1 shadow-lg focus:outline-none"
+            className="absolute left-0 right-0 z-50 mt-1 max-h-[min(15rem,45dvh)] overflow-auto rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface py-1 shadow-lg focus:outline-none"
             style={{ top: "100%" }}
             role="listbox"
           >

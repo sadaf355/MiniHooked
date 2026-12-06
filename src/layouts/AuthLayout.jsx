@@ -10,7 +10,7 @@ export const AuthLayout = () => {
   const storeName = settings?.storeName || "MiniHooked";
 
   return (
-    <div className="min-h-screen bg-bg-warm flex flex-col transition-colors dark:bg-dark-bg">
+    <div className="min-h-dvh bg-bg-warm flex flex-col transition-colors dark:bg-dark-bg">
       {/* Mini Auth Navbar */}
       <header className="min-h-[68px] flex items-center justify-between site-container border-b-2 border-dashed border-cherry/30 dark:border-dark-border">
         <Link

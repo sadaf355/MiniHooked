@@ -75,18 +75,18 @@ export const Navbar = () => {
             isScrolled && "shadow-xs",
           )}
         >
-          <div className="site-container h-full flex items-center justify-between gap-4">
+          <div className="site-container h-full flex items-center justify-between gap-2 sm:gap-4">
             {/* Brand Logo */}
             <Link
               to="/"
-              className="min-h-11 inline-flex items-center gap-2.5 text-[26px] font-serif font-bold tracking-tight text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-colors select-none shrink-0"
+              className="min-h-11 inline-flex items-center gap-1.5 sm:gap-2.5 text-[17px] min-[360px]:text-[21px] sm:text-[26px] font-serif font-bold tracking-tight text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-colors select-none shrink-0 whitespace-nowrap"
             >
-              <YarnBallIcon size={34} />
+              <YarnBallIcon size={26} className="min-[360px]:w-7 min-[360px]:h-7 sm:w-[34px] sm:h-[34px]" />
               <span>{storeName}</span>
             </Link>
 
             {/* Desktop Center Nav Links */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-4 xl:gap-6 min-w-0">
               {NAV_LINKS.map((link) => {
                 const isActive = location.pathname === link.path;
                 return (
@@ -94,7 +94,7 @@ export const Navbar = () => {
                     key={link.path}
                     to={link.path}
                     className={cn(
-                      "min-h-11 inline-flex items-center px-1 text-[16px] font-semibold text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-colors relative",
+                      "min-h-11 inline-flex items-center px-1 whitespace-nowrap text-[15px] xl:text-[16px] font-semibold text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-colors relative",
                       isActive && "text-cherry dark:text-[#f27a8b] font-bold",
                     )}
                   >
@@ -112,7 +112,7 @@ export const Navbar = () => {
             </nav>
 
             {/* Right Action Panel */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-0.5 min-[360px]:gap-1 sm:gap-2 shrink-0">
               {/* Theme Toggle */}
               <button
                 type="button"
@@ -194,12 +194,12 @@ export const Navbar = () => {
               {/* Cart Pill with Cherry Badge */}
               <Link
                 to="/cart"
-                className="min-h-11 inline-flex items-center gap-2 rounded-full bg-walnut hover:bg-cherry-deep text-ivory pl-3.5 pr-2 py-1.5 text-sm font-bold transition-colors"
+                className="min-h-11 inline-flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2 rounded-full bg-walnut hover:bg-cherry-deep text-ivory pl-2 pr-1.5 min-[360px]:pl-3 min-[360px]:pr-2 sm:pl-3.5 py-1.5 text-xs min-[360px]:text-sm font-bold transition-colors whitespace-nowrap"
                 aria-label={`Cart (${cartCount})`}
               >
-                <FiShoppingCart size={16} />
-                <span className="hidden sm:inline">Cart</span>
-                <span className="min-w-6 h-6 px-1.5 rounded-full bg-cherry text-ivory text-xs font-bold inline-flex items-center justify-center">
+                <FiShoppingCart size={15} className="sm:w-4 sm:h-4 shrink-0" />
+                <span>Cart</span>
+                <span className="min-w-5 h-5 sm:min-w-6 sm:h-6 px-1.5 rounded-full bg-cherry text-ivory text-[11px] sm:text-xs font-bold inline-flex items-center justify-center">
                   {cartCount}
                 </span>
               </Link>
@@ -296,10 +296,10 @@ export const Navbar = () => {
         </div>
       </Drawer>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Tab Bar (phones only, hidden in ultra-short landscape) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-35 bg-ivory/95 dark:bg-dark-bg/95 border-t-2 border-dashed border-cherry/30 dark:border-dark-border backdrop-blur-md px-2 py-1.5 flex items-center justify-around safe-bottom"
+        className="md:hidden [@media(max-height:480px)]:hidden fixed bottom-0 left-0 right-0 z-35 bg-ivory/95 dark:bg-dark-bg/95 border-t-2 border-dashed border-cherry/30 dark:border-dark-border backdrop-blur-md px-2 pt-1.5 flex items-center justify-around safe-bottom"
       >
         <Link
           to="/"

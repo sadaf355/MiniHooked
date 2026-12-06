@@ -19,7 +19,7 @@ export const Footer = () => {
   const hasContact = Boolean(contactEmail || phone || instagramHandle);
 
   return (
-    <footer className="relative bg-cherry-deep text-ivory text-center pt-[70px] pb-[100px] lg:pb-[70px]">
+    <footer className="relative bg-cherry-deep text-ivory text-center pt-[60px] sm:pt-[70px] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-[70px]">
       <div className="site-container">
         {/* Huge editorial italic Lora wordmark */}
         <Link

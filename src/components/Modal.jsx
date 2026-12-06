@@ -14,12 +14,15 @@ export const Modal = ({
 }) => {
   useEffect(() => {
     if (isOpen) {
+      document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "unset";
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = "unset";
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     };
   }, [isOpen]);
 
@@ -71,28 +74,28 @@ export const Modal = ({
             animate="visible"
             exit="exit"
             className={cn(
-              "relative w-full overflow-hidden rounded-[26px] bg-cream p-6 shadow-2xl border-2 border-dashed border-cherry/33 dark:bg-dark-surface dark:border-dark-border",
+              "relative w-full max-w-[94vw] max-h-[90dvh] flex flex-col overflow-hidden rounded-[26px] bg-cream p-4 sm:p-6 shadow-2xl border-2 border-dashed border-cherry/33 dark:bg-dark-surface dark:border-dark-border",
               sizes[size],
               className,
             )}
           >
-            <div className="flex items-center justify-between border-b-2 border-dashed border-cherry/20 pb-4 mb-4 dark:border-dark-border">
+            <div className="flex items-center justify-between gap-3 border-b-2 border-dashed border-cherry/20 pb-3 sm:pb-4 mb-3 sm:mb-4 dark:border-dark-border shrink-0">
               {title && (
-                <h3 className="text-[22px] font-serif font-bold text-light-text-main">
+                <h3 className="text-[20px] sm:text-[22px] font-serif font-bold text-light-text-main min-w-0 break-words">
                   {title}
                 </h3>
               )}
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full min-w-11 min-h-11 inline-flex items-center justify-center text-light-text-muted hover:bg-blush-soft hover:text-cherry dark:hover:bg-dark-surface-hover transition-colors cursor-pointer"
+                className="rounded-full min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center text-light-text-muted hover:bg-blush-soft hover:text-cherry dark:hover:bg-dark-surface-hover transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <FiX size={18} />
               </button>
             </div>
 
-            <div className="max-h-[70vh] overflow-y-auto pr-1">{children}</div>
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1">{children}</div>
           </motion.div>
         </div>
       )}

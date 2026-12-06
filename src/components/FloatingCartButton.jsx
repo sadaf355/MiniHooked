@@ -29,7 +29,7 @@ export const FloatingCartButton = () => {
   return (
     <div
       className={cn(
-        "fixed right-5 z-45 bottom-[78px] lg:bottom-5 transition-all duration-300",
+        "fixed right-4 sm:right-5 z-45 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 [@media(max-height:480px)]:bottom-4 transition-all duration-300",
         scrolledPast
           ? "translate-y-0 opacity-100"
           : "translate-y-0 opacity-100 md:translate-y-6 md:opacity-0 md:pointer-events-none",

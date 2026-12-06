@@ -35,7 +35,7 @@ export const ToastItem = ({ message, type, onClose }) => {
       exit="exit"
       role="status"
       className={cn(
-        "flex items-center gap-3 rounded-full bg-walnut text-ivory border border-oat/25 px-5 py-2.5 shadow-xl max-w-md w-max max-w-[calc(100vw-2rem)]",
+        "flex items-center gap-3 rounded-full bg-walnut text-ivory border border-oat/25 px-4 sm:px-5 py-2.5 shadow-xl max-w-[calc(100vw-2rem)] sm:max-w-md w-auto",
       )}
     >
       <div className="shrink-0">{icons[type] || icons.info}</div>
@@ -56,7 +56,7 @@ export const ToastContainer = () => {
   const { toasts, removeToast } = useNotification();
 
   return (
-    <div className="fixed bottom-[90px] left-1/2 -translate-x-1/2 z-55 flex flex-col items-center gap-2.5 pointer-events-none px-4">
+    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 [@media(max-height:480px)]:bottom-4 left-1/2 -translate-x-1/2 z-55 flex flex-col items-center gap-2.5 pointer-events-none px-4 w-full max-w-[calc(100vw-1rem)]">
       <AnimatePresence>
         {toasts.map((toast) => (
           <div key={toast.id} className="pointer-events-auto">

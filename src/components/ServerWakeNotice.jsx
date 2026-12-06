@@ -34,7 +34,7 @@ export const ServerWakeNotice = () => {
   return (
     <div
       role="status"
-      className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-full bg-walnut text-ivory px-6 py-3.5 text-sm shadow-lg text-center"
+      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 [@media(max-height:480px)]:bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-full bg-walnut text-ivory px-5 py-3 text-sm shadow-lg text-center pointer-events-none"
     >
       Waking up the shop… the first visit can take up to a minute. Thanks for waiting!
     </div>
