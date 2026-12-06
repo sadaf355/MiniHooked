@@ -216,7 +216,7 @@ export const AdminProductsPage = () => {
             placeholder="Search products..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full min-h-11 pl-9 pr-4 py-2 text-xs rounded-full border border-light-border bg-bg-warm text-light-text-main placeholder:text-light-text-muted focus:outline-none focus:ring-1 focus:ring-primary dark:bg-dark-surface dark:border-dark-border"
+            className="w-full min-h-11 pl-9 pr-4 py-2 text-base md:text-xs rounded-full border border-light-border bg-bg-warm text-light-text-main placeholder:text-light-text-muted focus:outline-none focus:ring-1 focus:ring-primary dark:bg-dark-surface dark:border-dark-border"
           />
         </div>
 
@@ -225,7 +225,7 @@ export const AdminProductsPage = () => {
             aria-label="Filter by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="all">All Categories</option>
             {categories.map((c) => (
@@ -239,7 +239,7 @@ export const AdminProductsPage = () => {
             aria-label="Filter by publish status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="all">All Status</option>
             <option value="published">Published</option>
@@ -250,7 +250,7 @@ export const AdminProductsPage = () => {
             aria-label="Filter by stock status"
             value={stockFilter}
             onChange={(e) => setStockFilter(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="all">Stock: All</option>
             <option value="instock">In Stock</option>
@@ -262,7 +262,7 @@ export const AdminProductsPage = () => {
             aria-label="Sort products"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="newest">Sort by: Newest</option>
             <option value="price-low">Price: Low to High</option>

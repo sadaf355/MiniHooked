@@ -316,7 +316,7 @@ export const AdminAddProductPage = () => {
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full min-h-11 text-xs bg-bg-warm dark:bg-dark-bg text-light-text-main border border-light-border dark:border-dark-border rounded-xl py-2.5 px-3 focus:outline-none"
+                  className="w-full min-h-11 text-base md:text-xs bg-bg-warm dark:bg-dark-bg text-light-text-main border border-light-border dark:border-dark-border rounded-xl py-2.5 px-3 focus:outline-none"
                   required
                 >
                   <option value="">Select Category</option>
@@ -346,7 +346,7 @@ export const AdminAddProductPage = () => {
                 placeholder="Explain stitch qualities, velvet feel, dimensions, etc..."
                 value={detailedDesc}
                 onChange={(e) => setDetailedDesc(e.target.value)}
-                className="w-full text-xs border border-light-border dark:border-dark-border bg-bg-warm dark:bg-dark-bg text-light-text-main rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full text-base md:text-xs border border-light-border dark:border-dark-border bg-bg-warm dark:bg-dark-bg text-light-text-main rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
           </div>
@@ -454,7 +454,7 @@ export const AdminAddProductPage = () => {
             </div>
 
             {images.length > 0 && (
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {images.map((imgUrl, idx) => (
                   <div
                     key={`${imgUrl}-${idx}`}
@@ -478,7 +478,7 @@ export const AdminAddProductPage = () => {
                       <button
                         type="button"
                         onClick={() => handleMoveImage(idx, 0)}
-                        className="absolute bottom-1 left-1 right-1 py-1 rounded-lg bg-bg-warm/90 dark:bg-dark-bg/90 text-[10px] font-bold text-light-text-main opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                        className="absolute bottom-1 left-1 right-1 py-1.5 rounded-lg bg-bg-warm/90 dark:bg-dark-bg/90 text-[10px] font-bold text-light-text-main opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity cursor-pointer"
                       >
                         Set Cover
                       </button>
@@ -543,7 +543,7 @@ export const AdminAddProductPage = () => {
             )}
 
             <details className="text-xs">
-              <summary className="cursor-pointer text-light-text-muted font-semibold select-none">
+              <summary className="min-h-11 inline-flex items-center cursor-pointer text-light-text-muted font-semibold select-none">
                 Or paste an image URL instead
               </summary>
               <div className="pt-3 flex gap-2 items-end">
@@ -695,7 +695,7 @@ export const AdminAddProductPage = () => {
                 type="datetime-local"
                 value={publishDate}
                 onChange={(e) => setPublishDate(e.target.value)}
-                className="w-full min-h-11 text-xs border border-light-border dark:border-dark-border rounded-xl p-2.5 bg-bg-warm dark:bg-dark-bg text-light-text-main focus:outline-none"
+                className="w-full min-h-11 text-base md:text-xs border border-light-border dark:border-dark-border rounded-xl p-2.5 bg-bg-warm dark:bg-dark-bg text-light-text-main focus:outline-none"
               />
             </div>
           </div>

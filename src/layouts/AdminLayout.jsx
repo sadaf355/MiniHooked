@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Outlet, Navigate, Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth, useSettings } from "../hooks";
 import { Sidebar, ToastContainer } from "../components";
@@ -11,6 +11,24 @@ export const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (isSidebarOpen) {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    } else {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
+  }, [isSidebarOpen]);
 
   // Route protection
   if (!user || !isAdmin) {
@@ -45,7 +63,7 @@ export const AdminLayout = () => {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-bg-warm transition-colors dark:bg-dark-bg">
+    <div className="flex h-dvh overflow-hidden bg-bg-warm transition-colors dark:bg-dark-bg">
       {/* Admin Sidebar */}
       <Sidebar
         className={cn(
@@ -96,7 +114,7 @@ export const AdminLayout = () => {
               <input
                 type="text"
                 placeholder="Search anything..."
-                className="w-full min-h-11 bg-bg-soft/60 dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-full py-2 pl-8 pr-4 text-xs text-light-text-main focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full min-h-11 bg-bg-soft/60 dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-full py-2 pl-8 pr-4 text-base md:text-xs text-light-text-main focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 

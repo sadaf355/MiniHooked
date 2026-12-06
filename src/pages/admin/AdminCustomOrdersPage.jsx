@@ -225,7 +225,7 @@ export const AdminCustomOrdersPage = () => {
             placeholder="Search requests by ID, name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full min-h-11 pl-9 pr-4 py-2 text-xs rounded-full border border-light-border bg-bg-warm text-light-text-main placeholder:text-light-text-muted focus:outline-none focus:ring-1 focus:ring-primary dark:bg-dark-surface dark:border-dark-border"
+            className="w-full min-h-11 pl-9 pr-4 py-2 text-base md:text-xs rounded-full border border-light-border bg-bg-warm text-light-text-main placeholder:text-light-text-muted focus:outline-none focus:ring-1 focus:ring-primary dark:bg-dark-surface dark:border-dark-border"
           />
         </div>
 
@@ -234,7 +234,7 @@ export const AdminCustomOrdersPage = () => {
             aria-label="Filter custom requests by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="all">All Status</option>
             <option value="new">New</option>
@@ -386,7 +386,7 @@ export const AdminCustomOrdersPage = () => {
       >
         {selectedReq && (
           <div className="space-y-6 text-xs text-left">
-            <div className="grid grid-cols-2 gap-4 border-b pb-4 dark:border-dark-border">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-4 dark:border-dark-border">
               <div>
                 <strong className="block text-light-text-muted uppercase text-[9px] mb-1">
                   Customer info
@@ -422,10 +422,10 @@ export const AdminCustomOrdersPage = () => {
                 <strong className="block text-cherry-deep dark:text-[#f27a8b] uppercase text-[10px]">
                   Active Quotation Sent
                 </strong>
-                <div className="grid grid-cols-2 gap-2 text-light-text-main font-semibold">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-light-text-main font-semibold">
                   <div>Quoted Price: {formatPrice(selectedReq.quotedPrice)}</div>
                   <div>Crafting Timeline: {selectedReq.completionTime || "2 Weeks"}</div>
-                  <div className="col-span-2 text-light-text-muted font-normal mt-1">
+                  <div className="sm:col-span-2 text-light-text-muted font-normal mt-1">
                     Admin Notes: {selectedReq.notes || "Yarn sets ready."}
                   </div>
                 </div>
@@ -489,7 +489,7 @@ export const AdminCustomOrdersPage = () => {
               rows={3}
               value={quoteNotes}
               onChange={(e) => setQuoteNotes(e.target.value)}
-              className="w-full text-xs border border-light-border rounded-xl p-3 focus:outline-none"
+              className="w-full text-base md:text-xs border border-light-border rounded-xl p-3 focus:outline-none"
             />
           </div>
 

@@ -279,7 +279,7 @@ export const AdminOrdersPage = () => {
             placeholder="Search orders by ID, name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full min-h-11 pl-9 pr-4 py-2 text-xs rounded-full border border-light-border bg-bg-warm text-light-text-main placeholder:text-light-text-muted focus:outline-none focus:ring-1 focus:ring-primary dark:bg-dark-surface dark:border-dark-border"
+            className="w-full min-h-11 pl-9 pr-4 py-2 text-base md:text-xs rounded-full border border-light-border bg-bg-warm text-light-text-main placeholder:text-light-text-muted focus:outline-none focus:ring-1 focus:ring-primary dark:bg-dark-surface dark:border-dark-border"
           />
         </div>
 
@@ -288,7 +288,7 @@ export const AdminOrdersPage = () => {
             aria-label="Filter by order status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
@@ -305,7 +305,7 @@ export const AdminOrdersPage = () => {
             aria-label="Filter by payment status"
             value={paymentFilter}
             onChange={(e) => setPaymentFilter(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 focus:outline-none dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="all">All Payments</option>
             <option value="pending">Pending</option>
@@ -318,7 +318,7 @@ export const AdminOrdersPage = () => {
             aria-label="Filter by date range"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="min-h-11 text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 dark:bg-dark-surface dark:border-dark-border"
+            className="min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main border border-light-border rounded-full py-2 px-4 dark:bg-dark-surface dark:border-dark-border"
           >
             <option value="all">Any date</option>
             <option value="7">Last 7 days</option>
@@ -562,7 +562,7 @@ export const AdminOrdersPage = () => {
       >
         {selectedOrder && (
           <div className="space-y-6 text-xs text-left">
-            <div className="grid grid-cols-2 gap-4 border-b pb-4 dark:border-dark-border">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-4 dark:border-dark-border">
               <div>
                 <strong className="block text-light-text-muted uppercase text-[9px] mb-1">
                   Customer Details
@@ -688,7 +688,7 @@ export const AdminOrdersPage = () => {
             <select
               value={statusVal}
               onChange={(e) => setStatusVal(e.target.value)}
-              className="w-full min-h-11 text-xs bg-bg-warm text-light-text-main dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-xl py-2 px-3 focus:outline-none"
+              className="w-full min-h-11 text-base md:text-xs bg-bg-warm text-light-text-main dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-xl py-2 px-3 focus:outline-none"
             >
               <option value="pending">Pending</option>
               <option value="confirmed">Confirmed</option>

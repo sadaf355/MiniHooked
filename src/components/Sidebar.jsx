@@ -50,7 +50,7 @@ export const Sidebar = ({ className }) => {
   return (
     <aside
       className={cn(
-        "w-64 bg-walnut text-ivory flex flex-col h-full shrink-0 border-r border-oat/15 dark:bg-dark-surface dark:border-dark-border",
+        "w-64 bg-walnut text-ivory flex flex-col h-full max-h-dvh shrink-0 border-r border-oat/15 dark:bg-dark-surface dark:border-dark-border",
         className,
       )}
     >
@@ -70,7 +70,7 @@ export const Sidebar = ({ className }) => {
       </div>
 
       {/* Nav List */}
-      <nav className="flex-1 px-4 py-6 overflow-y-auto space-y-1.5 text-left custom-scrollbar">
+      <nav className="flex-1 px-4 py-6 overflow-y-auto overscroll-contain space-y-1.5 text-left custom-scrollbar pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {menuLinks.map((link) => {
           const isActive =
             location.pathname === link.path ||
