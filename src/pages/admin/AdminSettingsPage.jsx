@@ -311,8 +311,8 @@ export const AdminSettingsPage = () => {
                       onChange={(e) => addHeroSlideImage(idx, e.target.files)}
                     />
                   </label>
-                  <p className="text-[11px] text-light-text-muted">
-                    Best size: portrait 1000 × 1250 px (4:5)
+                  <p className="text-[11px] text-light-text-muted max-w-md">
+                    Best: wide landscape photo, 2400 × 1200 px (2:1). Keep the subject on the right and the left 40 percent calm so text stays readable. A portrait photo also works and shows in an arch.
                   </p>
                 </div>
               </div>
