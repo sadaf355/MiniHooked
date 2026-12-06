@@ -13,7 +13,7 @@ export const CustomOrderPage = () => {
   const navigate = useNavigate();
 
   // Form states
-  const [productType, setProductType] = useState("plushies");
+  const [productType, setProductType] = useState("amigurumi");
   const [description, setDescription] = useState("");
   const [colors, setColors] = useState("");
   const [budget, setBudget] = useState("");
@@ -148,12 +148,14 @@ export const CustomOrderPage = () => {
               <Dropdown
                 label="Product Category"
                 options={[
-                  { value: "plushies", label: "Animal Plushie" },
-                  { value: "flowers", label: "Single Potted Flower" },
-                  { value: "bouquets", label: "Floral Bouquet" },
+                  { value: "amigurumi", label: "Amigurumi / Animal Plushie" },
+                  { value: "flowers-bouquets", label: "Flowers & Bouquets" },
+                  { value: "keychains", label: "Crochet Keychain" },
+                  { value: "bag-charms", label: "Bag Charm" },
+                  { value: "phone-charms", label: "Phone Charm" },
                   { value: "bags", label: "Crochet Bag / Tote" },
-                  { value: "keychains", label: "Bag Keychain Charm" },
-                  { value: "other", label: "Other / Novelty Design" },
+                  { value: "wearables", label: "Wearables (Hats, Scarves, Clips)" },
+                  { value: "miscellaneous", label: "Miscellaneous / Custom Piece" },
                 ]}
                 value={productType}
                 onChange={setProductType}
