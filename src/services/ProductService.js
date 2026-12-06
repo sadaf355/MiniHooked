@@ -20,6 +20,7 @@ const mapProduct = (p) => {
     price,
     rating: p.averageRating || null,
     reviewCount: p.reviewCount || 0,
+    image: p.images?.find((img) => img.isPrimary)?.imageUrl || p.images?.[0]?.imageUrl || "",
     images: p.images?.map((img) => img.imageUrl) || [],
     category: p.category?.name || "Uncategorized",
     categorySlug: p.category?.slug || "",
@@ -106,7 +107,14 @@ export const ProductService = {
           productData.isNewArrival !== undefined
             ? productData.isNewArrival
             : productData.isNew || productData.newArrival || false,
-        images: [{ imageUrl: productData.image, isPrimary: true, displayOrder: 0 }],
+        images: (Array.isArray(productData.images)
+          ? productData.images
+          : productData.image
+            ? [productData.image]
+            : []
+        )
+          .filter(Boolean)
+          .map((url, idx) => ({ imageUrl: url, isPrimary: idx === 0, displayOrder: idx })),
         variants: [
           {
             color: productData.color || "Default",
@@ -161,7 +169,17 @@ export const ProductService = {
               : updatedFields.newArrival,
         status: updatedFields.status,
         price: updatedFields.price,
-        image: updatedFields.image,
+        ...(Array.isArray(updatedFields.images)
+          ? {
+              images: updatedFields.images
+                .filter(Boolean)
+                .map((url, idx) => ({ imageUrl: url, isPrimary: idx === 0, displayOrder: idx })),
+            }
+          : updatedFields.image
+            ? { image: updatedFields.image }
+            : {}),
+        ...(updatedFields.color !== undefined ? { color: updatedFields.color } : {}),
+        ...(updatedFields.size !== undefined ? { size: updatedFields.size } : {}),
         quantity:
           updatedFields.quantity !== undefined ? updatedFields.quantity : updatedFields.reviewCount,
       };

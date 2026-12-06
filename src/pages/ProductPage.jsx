@@ -18,6 +18,8 @@ import {
   FiMinus,
   FiPlus,
   FiCheck,
+  FiChevronLeft,
+  FiChevronRight,
 } from "react-icons/fi";
 import { formatPrice, formatDate } from "../utils/formatters";
 import { cn } from "../utils/cn";
@@ -90,7 +92,8 @@ export const ProductPage = () => {
   const product = getProductById(id);
   usePageTitle(product?.name || "Product", product?.description);
 
-  const [activeImg, setActiveImg] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [touchStartX, setTouchStartX] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
@@ -131,8 +134,7 @@ export const ProductPage = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     if (product) {
-      const imgs = product.images?.filter(Boolean) || [];
-      setActiveImg(imgs[0] || product.image || "");
+      setActiveIndex(0);
       setSelectedColor(colorOptions[0] || variants[0]?.color || "");
       setSelectedSize(sizeOptions[0] || variants[0]?.size || "");
       setQuantity(1);
@@ -213,7 +215,11 @@ export const ProductPage = () => {
   }
 
   const galleryImages = (product.images?.length ? product.images : [product.image]).filter(Boolean);
-  const thumbnails = galleryImages.slice(0, 4);
+  const safeIndex = activeIndex < galleryImages.length ? activeIndex : 0;
+  const goToPrev = () =>
+    setActiveIndex((prev) => (prev <= 0 ? galleryImages.length - 1 : prev - 1));
+  const goToNext = () =>
+    setActiveIndex((prev) => (prev >= galleryImages.length - 1 ? 0 : prev + 1));
   const liked = isInWishlist(product.id);
 
   const avgRating =
@@ -356,18 +362,87 @@ export const ProductPage = () => {
 
       {/* Main Two-Column Product Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left: 1:1 Main Image + 4 Thumbnails below */}
+        {/* Left: 1:1 Ecommerce Image Slider + All Thumbnails */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-blush knit border border-light-border dark:border-dark-border">
+          <div
+            className="relative aspect-square w-full rounded-3xl overflow-hidden bg-blush knit border border-light-border dark:border-dark-border select-none"
+            tabIndex={galleryImages.length > 1 ? 0 : undefined}
+            onKeyDown={(e) => {
+              if (galleryImages.length <= 1) return;
+              if (e.key === "ArrowLeft") goToPrev();
+              if (e.key === "ArrowRight") goToNext();
+            }}
+            onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+            onTouchEnd={(e) => {
+              if (touchStartX === null || galleryImages.length <= 1) return;
+              const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+              const delta = touchStartX - endX;
+              if (delta > 40) goToNext();
+              else if (delta < -40) goToPrev();
+              setTouchStartX(null);
+            }}
+          >
             {galleryImages.length > 0 ? (
-              <img
-                src={activeImg || galleryImages[0]}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
+              <>
+                <div
+                  className="flex h-full w-full transition-transform duration-300 ease-out"
+                  style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+                >
+                  {galleryImages.map((img, idx) => (
+                    <img
+                      key={`${img}-${idx}`}
+                      src={img}
+                      alt={`${product.name} photo ${idx + 1}`}
+                      className="w-full h-full shrink-0 object-cover object-center"
+                    />
+                  ))}
+                </div>
+
+                {galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={goToPrev}
+                      aria-label="Previous photo"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 min-w-11 min-h-11 rounded-full bg-bg-warm/90 dark:bg-dark-surface/90 border border-light-border dark:border-dark-border text-light-text-main hover:text-primary shadow-sm inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <FiChevronLeft size={20} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goToNext}
+                      aria-label="Next photo"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 min-w-11 min-h-11 rounded-full bg-bg-warm/90 dark:bg-dark-surface/90 border border-light-border dark:border-dark-border text-light-text-main hover:text-primary shadow-sm inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <FiChevronRight size={20} />
+                    </button>
+
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 rounded-full bg-bg-warm/85 dark:bg-dark-surface/85 px-3 py-1.5 border border-light-border/70 dark:border-dark-border backdrop-blur-xs">
+                      {galleryImages.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setActiveIndex(idx)}
+                          aria-label={`Go to photo ${idx + 1}`}
+                          className={cn(
+                            "h-2 rounded-full transition-all cursor-pointer",
+                            safeIndex === idx
+                              ? "w-5 bg-primary"
+                              : "w-2 bg-light-text-muted/40 hover:bg-primary/60",
+                          )}
+                        />
+                      ))}
+                    </div>
+
+                    <span className="absolute top-3 right-3 z-10 rounded-full bg-bg-warm/85 dark:bg-dark-surface/85 px-3 py-1 text-xs font-bold text-light-text-main border border-light-border/70 dark:border-dark-border">
+                      {safeIndex + 1} / {galleryImages.length}
+                    </span>
+                  </>
+                )}
+              </>
             ) : (
               <div
-                className="w-full h-full flex flex-col items-center justify-center text-ink/70 p-6 text-center"
+                className="w-full h-full flex flex-col items-center justify-center text-ink/70 dark:text-blush p-6 text-center"
                 aria-label={`${product.name} photo placeholder`}
               >
                 <span className="text-5xl font-serif mb-2">
@@ -380,15 +455,19 @@ export const ProductPage = () => {
             )}
           </div>
 
-          {thumbnails.length > 0 && (
-            <div className="grid grid-cols-4 gap-3" role="group" aria-label="Product thumbnails">
-              {thumbnails.map((img, idx) => {
-                const selected = (activeImg || galleryImages[0]) === img;
+          {galleryImages.length > 1 && (
+            <div
+              className="grid grid-cols-5 sm:grid-cols-6 gap-2.5"
+              role="group"
+              aria-label="Product thumbnails"
+            >
+              {galleryImages.map((img, idx) => {
+                const selected = safeIndex === idx;
                 return (
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => setActiveImg(img)}
+                    onClick={() => setActiveIndex(idx)}
                     aria-label={`View photo ${idx + 1} of ${product.name}`}
                     aria-pressed={selected}
                     className={cn(
@@ -398,7 +477,7 @@ export const ProductPage = () => {
                         : "border border-light-border hover:border-primary/60 dark:border-dark-border",
                     )}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img src={img} alt="" className="w-full h-full object-cover object-center" />
                   </button>
                 );
               })}

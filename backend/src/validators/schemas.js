@@ -109,7 +109,7 @@ export const updateProductSchema = z.object({
     price: z.number().optional(),
     quantity: z.number().optional(),
     image: z.string().optional(),
-    images: z.array(productImageSchema).optional(),
+    images: z.array(z.union([z.string(), productImageSchema])).optional(),
     variants: z.array(variantSchema).optional(),
   }),
 });

@@ -347,7 +347,10 @@ export const updateProduct = async (id, productData) => {
     status,
     price,
     image,
+    images,
     quantity,
+    color,
+    size,
   } = productData;
 
   const product = await getProductById(id);
@@ -398,14 +401,24 @@ export const updateProduct = async (id, productData) => {
       data,
     });
 
-    // Update Primary Variant Price & Inventory Quantity if passed
-    if (price !== undefined || quantity !== undefined) {
+    // Update Primary Variant Price, Option & Inventory Quantity if passed
+    if (
+      price !== undefined ||
+      quantity !== undefined ||
+      color !== undefined ||
+      size !== undefined
+    ) {
       const firstVariant = product.variants[0];
       if (firstVariant) {
-        if (price !== undefined) {
+        const variantData = {
+          ...(price !== undefined && { price: parseFloat(price) }),
+          ...(color !== undefined && color !== "" && { color }),
+          ...(size !== undefined && size !== "" && { size }),
+        };
+        if (Object.keys(variantData).length > 0) {
           await tx.productVariant.update({
             where: { id: firstVariant.id },
-            data: { price: parseFloat(price) },
+            data: variantData,
           });
         }
         if (quantity !== undefined && firstVariant.inventory) {
@@ -417,8 +430,29 @@ export const updateProduct = async (id, productData) => {
       }
     }
 
-    // Update Primary Image if passed
-    if (image) {
+    // Update Images gallery if array passed, else fall back to single primary image
+    if (Array.isArray(images)) {
+      const normalized = images
+        .map((img, idx) => {
+          const url = typeof img === "string" ? img.trim() : img?.imageUrl?.trim();
+          if (!url) return null;
+          return {
+            productId: id,
+            imageUrl: url,
+            altText: typeof img === "object" && img.altText ? img.altText : name || product.name,
+            isPrimary:
+              typeof img === "object" && img.isPrimary !== undefined ? img.isPrimary : idx === 0,
+            displayOrder:
+              typeof img === "object" && img.displayOrder !== undefined ? img.displayOrder : idx,
+          };
+        })
+        .filter(Boolean);
+
+      await tx.productImage.deleteMany({ where: { productId: id } });
+      if (normalized.length > 0) {
+        await tx.productImage.createMany({ data: normalized });
+      }
+    } else if (image) {
       const primaryImg = product.images.find((i) => i.isPrimary) || product.images[0];
       if (primaryImg) {
         await tx.productImage.update({

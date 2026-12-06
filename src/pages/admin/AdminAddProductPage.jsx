@@ -62,27 +62,62 @@ export const AdminAddProductPage = () => {
   const [dimH, setDimH] = useState("15");
   const [shippingClass, setShippingClass] = useState("standard");
 
-  const [image, setImage] = useState("");
+  const MAX_PRODUCT_IMAGES = 6;
+  const [images, setImages] = useState([]);
+  const [imageUrlInput, setImageUrlInput] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [inStock, setInStock] = useState(true);
 
   const handleFiles = async (fileList) => {
-    const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
-    if (files.length === 0) return;
+    const selected = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+    if (selected.length === 0) return;
 
+    const remaining = MAX_PRODUCT_IMAGES - images.length;
+    if (remaining <= 0) {
+      showError(`You can add up to ${MAX_PRODUCT_IMAGES} photos per product.`);
+      return;
+    }
+
+    const batch = selected.slice(0, remaining);
     setIsUploading(true);
     try {
-      const uploaded = await UploadService.uploadImages([files[0]]); // one primary image for now
-      if (uploaded?.[0]?.imageUrl) {
-        setImage(uploaded[0].imageUrl);
-        showSuccess("Image uploaded.");
+      const uploaded = await UploadService.uploadImages(batch);
+      const urls = (uploaded || []).map((u) => u.imageUrl).filter(Boolean);
+      if (urls.length > 0) {
+        setImages((prev) => [...prev, ...urls].slice(0, MAX_PRODUCT_IMAGES));
+        showSuccess(`Uploaded ${urls.length} ${urls.length === 1 ? "photo" : "photos"}.`);
       }
     } catch (err) {
-      showError(err.message || "Couldn't upload that image. You can paste an image URL instead.");
+      showError(err.message || "Couldn't upload those images. You can paste image URLs instead.");
     } finally {
       setIsUploading(false);
     }
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+    if (images.length >= MAX_PRODUCT_IMAGES) {
+      showError(`Maximum ${MAX_PRODUCT_IMAGES} photos allowed.`);
+      return;
+    }
+    setImages((prev) => [...prev, trimmed]);
+    setImageUrlInput("");
+  };
+
+  const handleMoveImage = (fromIdx, toIdx) => {
+    setImages((prev) => {
+      if (toIdx < 0 || toIdx >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+  };
+
+  const handleRemoveImage = (idx) => {
+    setImages((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const [material, setMaterial] = useState("100% Cotton Yarn");
@@ -120,7 +155,14 @@ export const AdminAddProductPage = () => {
       setDimW("15");
       setDimH("15");
 
-      setImage(existingProduct.images?.[0] || existingProduct.image);
+      const existingImgs = (
+        existingProduct.images?.length
+          ? existingProduct.images
+          : existingProduct.image
+            ? [existingProduct.image]
+            : []
+      ).filter(Boolean);
+      setImages(existingImgs);
       setInStock(existingProduct.inStock);
 
       setMaterial(existingProduct.material || "100% Cotton Yarn");
@@ -168,8 +210,8 @@ export const AdminAddProductPage = () => {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    if (!name || !price || !image || !categoryId) {
-      showError("Please fill out Product Name, Category, Price, and Image URL.");
+    if (!name || !price || !categoryId) {
+      showError("Please fill out Product Name, Category, and Price.");
       return;
     }
 
@@ -180,7 +222,8 @@ export const AdminAddProductPage = () => {
       description: shortDesc,
       materials: material,
       dimensions: sizeStr,
-      image,
+      image: images[0] || "",
+      images,
       inStock,
       isFeatured: featured,
       quantity: parseInt(stockQuantity) || 10,
@@ -402,25 +445,51 @@ export const AdminAddProductPage = () => {
 
         {/* Right Column: Images, Status and Details */}
         <div className="lg:col-span-4 space-y-8">
-          {/* Card: Product Image */}
+          {/* Card: Product Images (up to 6 photos for customer slider) */}
           <div className="p-6 border border-light-border bg-bg-soft/40 rounded-3xl space-y-4 shadow-xs dark:bg-dark-surface dark:border-dark-border">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-light-text-main border-b pb-3 dark:border-dark-border">
-              Product Images
-            </h3>
+            <div className="flex items-center justify-between border-b pb-3 dark:border-dark-border">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-light-text-main">
+                Product Images ({images.length}/{MAX_PRODUCT_IMAGES})
+              </h3>
+              <span className="text-[11px] font-semibold text-primary">Recommended: 5+</span>
+            </div>
 
-            {image ? (
-              <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-light-border bg-bg-soft group">
-                <img src={image} alt="Upload preview" className="w-full h-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => setImage("")}
-                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                  aria-label="Remove image"
-                >
-                  <FiX />
-                </button>
+            {images.length > 0 && (
+              <div className="grid grid-cols-3 gap-2.5">
+                {images.map((imgUrl, idx) => (
+                  <div
+                    key={`${imgUrl}-${idx}`}
+                    className="relative aspect-square rounded-2xl overflow-hidden border border-light-border dark:border-dark-border bg-bg-soft group"
+                  >
+                    <img src={imgUrl} alt={`Product ${idx + 1}`} className="w-full h-full object-cover" />
+                    {idx === 0 && (
+                      <span className="absolute top-1.5 left-1.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-[#fbf6ee]">
+                        Cover
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveImage(idx)}
+                      className="absolute top-1 right-1 min-w-11 min-h-11 rounded-full bg-ink/80 text-[#fbf6ee] flex items-center justify-center cursor-pointer"
+                      aria-label={`Remove photo ${idx + 1}`}
+                    >
+                      <FiX size={14} />
+                    </button>
+                    {idx > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleMoveImage(idx, 0)}
+                        className="absolute bottom-1 left-1 right-1 py-1 rounded-lg bg-bg-warm/90 dark:bg-dark-bg/90 text-[10px] font-bold text-light-text-main opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      >
+                        Set Cover
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
-            ) : (
+            )}
+
+            {images.length < MAX_PRODUCT_IMAGES && (
               <label
                 htmlFor="product-image-upload"
                 onDragOver={(e) => {
@@ -434,7 +503,7 @@ export const AdminAddProductPage = () => {
                   handleFiles(e.dataTransfer.files);
                 }}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-2 aspect-square w-full rounded-2xl border-2 border-dashed cursor-pointer transition-colors text-center px-4",
+                  "flex flex-col items-center justify-center gap-2 py-7 rounded-2xl border-2 border-dashed cursor-pointer transition-colors text-center px-4",
                   isDragging
                     ? "border-primary bg-blush/40 dark:bg-dark-surface-hover"
                     : "border-light-border bg-bg-warm/40 dark:bg-dark-bg/40",
@@ -444,16 +513,18 @@ export const AdminAddProductPage = () => {
                 {isUploading ? (
                   <>
                     <LoadingSpinner size="md" />
-                    <span className="text-xs text-light-text-muted">Uploading...</span>
+                    <span className="text-xs text-light-text-muted">Uploading photos...</span>
                   </>
                 ) : (
                   <>
-                    <FiUploadCloud className="w-6 h-6 text-light-text-muted" />
+                    <FiUploadCloud className="w-6 h-6 text-primary" />
                     <span className="text-xs font-semibold text-light-text-main">
-                      Drag a photo here, or click to browse
+                      {images.length === 0
+                        ? "Drag 5–6 photos here, or click to select multiple"
+                        : `Add more photos (${MAX_PRODUCT_IMAGES - images.length} remaining)`}
                     </span>
-                    <span className="text-[10px] text-light-text-muted">
-                      JPG, PNG or WEBP, up to 5MB
+                    <span className="text-[11px] text-light-text-muted">
+                      Select multiple JPG, PNG, or WEBP files (up to 5MB each)
                     </span>
                   </>
                 )}
@@ -461,8 +532,12 @@ export const AdminAddProductPage = () => {
                   id="product-image-upload"
                   type="file"
                   accept="image/*"
+                  multiple
                   className="hidden"
-                  onChange={(e) => handleFiles(e.target.files)}
+                  onChange={(e) => {
+                    handleFiles(e.target.files);
+                    e.target.value = "";
+                  }}
                   disabled={isUploading}
                 />
               </label>
@@ -472,14 +547,25 @@ export const AdminAddProductPage = () => {
               <summary className="cursor-pointer text-light-text-muted font-semibold select-none">
                 Or paste an image URL instead
               </summary>
-              <div className="pt-3">
-                <Input
-                  label="Image URL"
-                  placeholder="Paste image link URL..."
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                  iconLeft={<FiImage />}
-                />
+              <div className="pt-3 flex gap-2 items-end">
+                <div className="flex-1">
+                  <Input
+                    label="Image URL"
+                    placeholder="https://..."
+                    value={imageUrlInput}
+                    onChange={(e) => setImageUrlInput(e.target.value)}
+                    iconLeft={<FiImage />}
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddImageUrl}
+                  disabled={!imageUrlInput.trim() || images.length >= MAX_PRODUCT_IMAGES}
+                >
+                  Add
+                </Button>
               </div>
             </details>
           </div>
@@ -622,8 +708,8 @@ export const AdminAddProductPage = () => {
             </h3>
             <div className="border border-light-border dark:border-dark-border rounded-[2rem] overflow-hidden bg-bg-warm/40 dark:bg-dark-bg/40 pb-4 text-left">
               <div className="relative aspect-square w-full bg-blush knit dark:bg-dark-surface-hover overflow-hidden">
-                {image ? (
-                  <img src={image} alt="" className="w-full h-full object-cover" />
+                {images[0] ? (
+                  <img src={images[0]} alt="" className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full grid place-items-center text-4xl font-serif font-semibold text-primary/60">
                     {(name || "?").slice(0, 1).toUpperCase()}
