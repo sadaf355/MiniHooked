@@ -182,22 +182,22 @@ export const CheckoutPage = () => {
                       setShowAddressForm(false);
                     }}
                   >
-                    <div className="flex justify-between items-center mb-1">
-                      <strong className="font-serif font-semibold text-light-text-main">
+                    <div className="flex justify-between items-center gap-2 mb-1">
+                      <strong className="font-serif font-semibold text-light-text-main break-words min-w-0">
                         {addr.fullName}
                       </strong>
                       {addr.isDefault && (
-                        <span className="text-[8px] font-bold uppercase tracking-wider text-primary">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary shrink-0">
                           Default
                         </span>
                       )}
                     </div>
-                    <p className="text-light-text-muted leading-relaxed">
+                    <p className="text-light-text-muted leading-relaxed break-words [overflow-wrap:anywhere]">
                       {addr.house}, {addr.street}
                       {addr.area ? `, ${addr.area}` : ""} <br />
                       {addr.city}, {addr.state} – {addr.pincode}
                     </p>
-                    <span className="block mt-1 text-[10px] text-light-text-muted/80">
+                    <span className="block mt-1 text-xs text-light-text-muted/80 break-all">
                       Phone: {addr.phone}
                     </span>
                   </div>
@@ -220,47 +220,58 @@ export const CheckoutPage = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     label="Full Name"
+                    autoComplete="name"
                     value={addressForm.fullName}
                     onChange={(e) => setAddressForm({ ...addressForm, fullName: e.target.value })}
                     required
                   />
                   <Input
                     label="Phone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
                     value={addressForm.phone}
                     onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
                     required
                   />
                   <Input
                     label="House / Flat No."
+                    autoComplete="address-line1"
                     value={addressForm.house}
                     onChange={(e) => setAddressForm({ ...addressForm, house: e.target.value })}
                     required
                   />
                   <Input
                     label="Street"
+                    autoComplete="street-address"
                     value={addressForm.street}
                     onChange={(e) => setAddressForm({ ...addressForm, street: e.target.value })}
                     required
                   />
                   <Input
                     label="Area (Optional)"
+                    autoComplete="address-line2"
                     value={addressForm.area}
                     onChange={(e) => setAddressForm({ ...addressForm, area: e.target.value })}
                   />
                   <Input
                     label="City"
+                    autoComplete="address-level2"
                     value={addressForm.city}
                     onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
                     required
                   />
                   <Input
                     label="State"
+                    autoComplete="address-level1"
                     value={addressForm.state}
                     onChange={(e) => setAddressForm({ ...addressForm, state: e.target.value })}
                     required
                   />
                   <Input
                     label="PIN Code"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
                     value={addressForm.pincode}
                     onChange={(e) => setAddressForm({ ...addressForm, pincode: e.target.value })}
                     required
@@ -271,12 +282,12 @@ export const CheckoutPage = () => {
                     onChange={(e) => setAddressForm({ ...addressForm, landmark: e.target.value })}
                   />
                 </div>
-                <div className="flex gap-2 justify-end">
+                <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                   {addresses.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setShowAddressForm(false)}
-                      className="border border-light-border dark:border-dark-border px-4 min-h-11 rounded-full font-bold uppercase text-xs cursor-pointer bg-bg-warm dark:bg-dark-bg text-light-text-main"
+                      className="w-full sm:w-auto border border-light-border dark:border-dark-border px-4 min-h-11 rounded-full font-bold uppercase text-xs cursor-pointer bg-bg-warm dark:bg-dark-bg text-light-text-main"
                     >
                       Cancel
                     </button>
@@ -285,7 +296,7 @@ export const CheckoutPage = () => {
                     type="button"
                     onClick={handleSaveAddress}
                     disabled={isSavingAddress}
-                    className="bg-cherry hover:bg-cherry-deep text-ivory px-5 min-h-11 rounded-full font-bold uppercase text-xs cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto bg-cherry hover:bg-cherry-deep text-ivory px-5 min-h-11 rounded-full font-bold uppercase text-xs cursor-pointer disabled:opacity-60"
                   >
                     {isSavingAddress ? "Saving..." : "Save Address"}
                   </button>
@@ -354,7 +365,7 @@ export const CheckoutPage = () => {
               </h3>
               <Link
                 to="/cart"
-                className="text-xs font-bold text-cherry dark:text-[#f27a8b] uppercase tracking-wider hover:underline"
+                className="min-h-11 inline-flex items-center px-2 text-xs font-bold text-cherry dark:text-[#f27a8b] uppercase tracking-wider hover:underline"
               >
                 ✏️ Edit Cart
               </Link>

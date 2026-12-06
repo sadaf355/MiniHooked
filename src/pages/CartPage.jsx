@@ -86,8 +86,115 @@ export const CartPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT COLUMN: PRODUCTS TABLE & THRESHOLD & FOOTER BADGES */}
           <div className="lg:col-span-8 space-y-6 min-w-0">
-            {/* Table Container */}
-            <div className="w-full max-w-full overflow-x-auto bg-cream dark:bg-dark-surface border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[26px] shadow-xs">
+            {/* Mobile Stacked Cart Cards (no sideways scroll on phones) */}
+            <div className="md:hidden space-y-4">
+              {cartItems.map(({ product, quantity }) => {
+                const liked = isInWishlist(product.id);
+                return (
+                  <div
+                    key={product.id}
+                    className="bg-cream dark:bg-dark-surface border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[22px] p-4 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-20 h-20 rounded-[14px] overflow-hidden bg-oat knit border border-light-border shrink-0 flex items-center justify-center">
+                        {product.images?.[0] ? (
+                          <img
+                            src={product.images[0]}
+                            alt={product.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="font-serif font-bold text-lg text-walnut dark:text-dark-text-main">
+                            {(product.name || "M").slice(0, 1).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <h4 className="font-serif italic font-medium text-base text-light-text-main break-words leading-snug">
+                          <Link
+                            to={`/product/${product.productId || product.id}`}
+                            className="hover:text-cherry dark:hover:text-[#f27a8b] transition-colors"
+                          >
+                            {product.name}
+                          </Link>
+                        </h4>
+                        <span className="text-xs text-light-text-muted capitalize block">
+                          {product.category}
+                        </span>
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span className="text-xs font-bold text-walnut dark:text-dark-text-main inline-flex items-center gap-1">
+                            <FiCheck size={12} className="text-cherry dark:text-[#f27a8b]" /> In Stock
+                          </span>
+                          <span className="font-serif font-bold text-base text-cherry dark:text-[#f27a8b]">
+                            {formatPrice(product.price * quantity)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-cherry/20 dark:border-dark-border">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(product.id, quantity - 1)}
+                          aria-label="Decrease quantity"
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <span className="w-9 h-9 rounded-full bg-blush hover:bg-blush-soft text-walnut font-bold inline-flex items-center justify-center">
+                            -
+                          </span>
+                        </button>
+                        <span className="w-7 text-center font-bold text-light-text-main text-sm">
+                          {quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(product.id, quantity + 1)}
+                          aria-label="Increase quantity"
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <span className="w-9 h-9 rounded-full bg-blush hover:bg-blush-soft text-walnut font-bold inline-flex items-center justify-center">
+                            +
+                          </span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleWishlist({
+                              ...product,
+                              id: product.productId || product.id,
+                              productId: product.productId || product.id,
+                              variants: [{ id: product.variantId || product.id }],
+                            })
+                          }
+                          className="min-h-11 px-2 text-xs font-bold text-cherry dark:text-[#f27a8b] hover:underline cursor-pointer"
+                        >
+                          {liked ? "Saved" : "Save"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            removeFromCart(product.id);
+                            showSuccess(`Removed "${product.name}"`);
+                          }}
+                          className="text-light-text-muted hover:text-primary min-w-11 min-h-11 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer"
+                          title="Delete Item"
+                          aria-label={`Remove ${product.name}`}
+                        >
+                          <FiTrash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table Container */}
+            <div className="hidden md:block w-full max-w-full overflow-x-auto bg-cream dark:bg-dark-surface border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[26px] shadow-xs">
               <table className="w-full min-w-[520px] text-left border-collapse">
                 <thead>
                   <tr className="bg-ivory/70 dark:bg-dark-bg/40 border-b-2 border-dashed border-cherry/20 dark:border-dark-border text-[11px] uppercase tracking-wider font-bold text-light-text-muted">
@@ -317,7 +424,7 @@ export const CartPage = () => {
                         type="button"
                         onClick={handleRemoveCoupon}
                         aria-label="Remove coupon"
-                        className="min-w-8 min-h-8 inline-flex items-center justify-center hover:scale-110 cursor-pointer"
+                        className="min-w-11 min-h-11 -my-2 -mr-2 inline-flex items-center justify-center hover:scale-110 cursor-pointer"
                       >
                         ×
                       </button>
@@ -351,17 +458,17 @@ export const CartPage = () => {
 
               {/* Apply coupon code trigger */}
               <div className="border-t-2 border-dashed border-cherry/20 pt-4 dark:border-dark-border">
-                <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                <form onSubmit={handleApplyCoupon} className="flex flex-col min-[360px]:flex-row gap-2">
                   <input
                     type="text"
                     placeholder="Apply Coupon"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
-                    className="flex-1 min-h-11 rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg px-3.5 py-2 text-sm text-light-text-main focus:border-cherry focus:outline-none"
+                    className="flex-1 min-w-0 min-h-11 rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg px-3.5 py-2 text-base sm:text-sm text-light-text-main focus:border-cherry focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="min-h-11 border-2 border-walnut dark:border-dark-border hover:bg-walnut hover:text-ivory bg-transparent text-light-text-main font-bold text-xs uppercase tracking-wider px-4 rounded-full transition-colors cursor-pointer"
+                    className="min-h-11 border-2 border-walnut dark:border-dark-border hover:bg-walnut hover:text-ivory bg-transparent text-light-text-main font-bold text-xs uppercase tracking-wider px-4 rounded-full transition-colors cursor-pointer shrink-0"
                   >
                     Apply
                   </button>

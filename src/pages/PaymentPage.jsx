@@ -59,19 +59,31 @@ export default function PaymentPage() {
       setBusy(false);
     }
   };
-  if (loading) return <div className="p-10">Loading payment details…</div>;
-  if (!order) return <div className="p-10">Order not found.</div>;
+  if (loading) {
+    return (
+      <main className="site-container min-h-[50dvh] flex items-center justify-center p-6 md:p-10 text-light-text-muted">
+        Loading payment details…
+      </main>
+    );
+  }
+  if (!order) {
+    return (
+      <main className="site-container min-h-[50dvh] flex items-center justify-center p-6 md:p-10 text-light-text-muted">
+        Order not found.
+      </main>
+    );
+  }
   const vpa = settings?.upiVpa;
   const payee = settings?.storeName || "Store";
   const amount = Number(order.total || 0).toFixed(2);
   const upi = `upi://pay?pa=${encodeURIComponent(vpa || "")}&pn=${encodeURIComponent(payee)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Order ${id}`)}`;
   return (
-    <main className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
+    <main className="site-container max-w-3xl py-8 md:py-12 space-y-6">
       <header className="text-center md:text-left">
         <h1 className="text-3xl sm:text-4xl font-serif font-bold text-light-text-main">
           Complete <span className="it">UPI payment</span>
         </h1>
-        <p className="text-[15px] text-light-text-muted mt-2">
+        <p className="text-[15px] text-light-text-muted mt-2 break-all">
           Order #{id.slice(0, 8)} · Amount {formatPrice(order.total)}
         </p>
       </header>
@@ -87,20 +99,20 @@ export default function PaymentPage() {
         </section>
       ) : (
         <>
-          <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6 grid sm:grid-cols-2 gap-6 items-center">
-            <div>
+          <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-light-text-muted">
                 Pay exactly
               </p>
               <p className="text-[30px] font-serif font-bold my-2 text-cherry dark:text-[#f27a8b]">
                 {formatPrice(order.total)}
               </p>
-              <p className="text-sm text-light-text-main">
+              <p className="text-sm text-light-text-main break-all">
                 UPI ID: <b>{vpa || "Not configured by store"}</b>
               </p>
               {vpa && (
                 <a
-                  className="inline-flex items-center mt-4 rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-6 min-h-11 text-sm font-bold transition-colors"
+                  className="inline-flex items-center justify-center w-full sm:w-auto mt-4 rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-6 min-h-11 text-sm font-bold transition-colors"
                   href={upi}
                 >
                   Pay with UPI app
@@ -109,11 +121,16 @@ export default function PaymentPage() {
             </div>
             {vpa ? (
               <div
-                className="mx-auto rounded-[20px] bg-ivory p-4 border-2 border-walnut/15"
+                className="mx-auto rounded-[20px] bg-white p-4 border-2 border-walnut/15 max-w-full flex items-center justify-center"
                 role="img"
                 aria-label="UPI QR code for exact order amount"
               >
-                <QRCodeSVG value={upi} size={220} level="M" />
+                <QRCodeSVG
+                  value={upi}
+                  size={220}
+                  level="M"
+                  className="w-[200px] h-[200px] sm:w-[220px] sm:h-[220px] max-w-full"
+                />
               </div>
             ) : (
               <p className="text-sm text-cherry dark:text-[#f27a8b] font-semibold">
@@ -129,7 +146,7 @@ export default function PaymentPage() {
           )}
           <form
             onSubmit={submit}
-            className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6 space-y-4"
+            className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-4 sm:p-6 space-y-4"
           >
             <h2 className="text-[22px] font-serif font-bold text-light-text-main">
               Submit payment proof
@@ -142,7 +159,7 @@ export default function PaymentPage() {
                 minLength={8}
                 maxLength={30}
                 required
-                className="block w-full mt-1.5 min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 text-light-text-main focus:border-cherry focus:outline-none"
+                className="block w-full mt-1.5 min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 text-base sm:text-sm text-light-text-main focus:border-cherry focus:outline-none"
                 placeholder="Enter UTR"
               />
             </label>
@@ -159,12 +176,12 @@ export default function PaymentPage() {
                     setFile(null);
                   } else setFile(picked);
                 }}
-                className="block w-full mt-2 text-sm text-light-text-muted"
+                className="block w-full mt-2 text-sm text-light-text-muted max-w-full"
               />
             </label>
             <button
               disabled={busy || !vpa}
-              className="rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-7 py-3 min-h-11 text-sm font-bold disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full sm:w-auto rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-7 py-3 min-h-11 text-sm font-bold disabled:opacity-50 transition-colors cursor-pointer"
             >
               {busy ? "Submitting…" : "Submit for verification"}
             </button>
