@@ -91,7 +91,7 @@ export const CustomerReviewsPage = () => {
 
   return (
     <div className="site-container py-8 md:py-12 text-left space-y-8">
-      <div className="text-xs font-bold uppercase tracking-wider text-light-text-muted flex items-center gap-2 border-b-2 border-dashed border-cherry/20 pb-4 dark:border-dark-border">
+      <nav aria-label="Breadcrumb" className="text-xs font-bold uppercase tracking-wider text-light-text-muted flex items-center gap-2 border-b-2 border-dashed border-cherry/20 pb-4 dark:border-dark-border">
         <Link to="/" className="hover:text-cherry transition-colors">
           Home
         </Link>
@@ -101,7 +101,7 @@ export const CustomerReviewsPage = () => {
         </Link>
         <span>&gt;</span>
         <span className="text-light-text-main">Reviews</span>
-      </div>
+      </nav>
 
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
@@ -133,7 +133,7 @@ export const CustomerReviewsPage = () => {
             <select
               value={selectedProductId || activeProduct.id}
               onChange={(e) => setSelectedProductId(e.target.value)}
-              className="w-full min-h-11 bg-white dark:bg-dark-bg text-light-text-main p-2.5 border-2 border-walnut/20 dark:border-dark-border rounded-[14px] focus:border-cherry focus:outline-none"
+              className="w-full min-h-11 bg-white dark:bg-dark-bg text-light-text-main p-2.5 text-base sm:text-sm border-2 border-walnut/20 dark:border-dark-border rounded-[14px] focus:border-cherry focus:outline-none"
             >
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -168,7 +168,7 @@ export const CustomerReviewsPage = () => {
               onChange={(e) => setNewText(e.target.value)}
               required
               rows={3}
-              className="w-full bg-white dark:bg-dark-bg text-light-text-main p-3 border-2 border-walnut/20 dark:border-dark-border rounded-[14px] focus:border-cherry focus:outline-none"
+              className="w-full bg-white dark:bg-dark-bg text-light-text-main p-3 text-base sm:text-sm border-2 border-walnut/20 dark:border-dark-border rounded-[14px] focus:border-cherry focus:outline-none"
             />
           </div>
           <div className="flex gap-2 justify-end">

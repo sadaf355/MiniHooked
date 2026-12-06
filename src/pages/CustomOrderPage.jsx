@@ -124,11 +124,12 @@ export const CustomOrderPage = () => {
         </div>
 
         {/* Right Column: Inquiry Form */}
-        <div className="lg:col-span-2 p-6 md:p-8 border-2 border-dashed border-cherry/33 rounded-[26px] bg-cream dark:bg-dark-surface dark:border-dark-border">
+        <div className="lg:col-span-2 p-4 sm:p-6 md:p-8 border-2 border-dashed border-cherry/33 rounded-[26px] bg-cream dark:bg-dark-surface dark:border-dark-border">
           <form onSubmit={handleCustomOrderSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Your Full Name"
+                autoComplete="name"
                 placeholder="Your full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -137,6 +138,7 @@ export const CustomOrderPage = () => {
               <Input
                 label="Email Coordinates"
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -164,6 +166,7 @@ export const CustomOrderPage = () => {
               <Input
                 label="Target Budget (₹)"
                 type="number"
+                inputMode="numeric"
                 placeholder="e.g. 500"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}

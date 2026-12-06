@@ -70,7 +70,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
+    <div className="w-full max-w-md mx-auto px-5 sm:px-7 py-8 sm:py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-serif font-bold text-light-text-main">
           Welcome <span className="it">back</span>
@@ -84,6 +84,7 @@ export const LoginPage = () => {
         <Input
           label="Email Address"
           type="email"
+          autoComplete="email"
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -94,6 +95,7 @@ export const LoginPage = () => {
         <Input
           label="Password"
           type="password"
+          autoComplete="current-password"
           placeholder="••••••••"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -101,8 +103,8 @@ export const LoginPage = () => {
           iconLeft={<FiLock size={16} />}
           required
         />
-        <div className="flex items-center justify-between text-xs font-semibold">
-          <label className="flex items-center gap-2 text-light-text-muted cursor-pointer select-none">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+          <label className="min-h-11 inline-flex items-center gap-2 text-light-text-muted cursor-pointer select-none">
             <input
               type="checkbox"
               className="rounded border-light-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"
@@ -111,7 +113,7 @@ export const LoginPage = () => {
             />
             Remember Me
           </label>
-          <Link to="/forgot-password" className="text-primary hover:underline">
+          <Link to="/forgot-password" className="min-h-11 inline-flex items-center px-1 text-primary hover:underline">
             Forgot Password?
           </Link>
         </div>
@@ -123,7 +125,7 @@ export const LoginPage = () => {
 
       <div className="mt-8 text-center text-xs text-light-text-muted border-t pt-6 dark:border-dark-border font-medium">
         New to {storeName}?{" "}
-        <Link to="/register" className="text-primary hover:underline font-bold">
+        <Link to="/register" className="min-h-11 inline-flex items-center px-1 text-primary hover:underline font-bold">
           Create Account
         </Link>
       </div>
@@ -204,7 +206,7 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
+    <div className="w-full max-w-md mx-auto px-5 sm:px-7 py-8 sm:py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-serif font-bold text-light-text-main">
           Create <span className="it">account</span>
@@ -217,6 +219,7 @@ export const RegisterPage = () => {
       <form onSubmit={handleRegisterSubmit} className="space-y-4">
         <Input
           label="Your Full Name"
+          autoComplete="name"
           placeholder="Your full name"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -227,6 +230,7 @@ export const RegisterPage = () => {
         <Input
           label="Email Address"
           type="email"
+          autoComplete="email"
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -237,6 +241,7 @@ export const RegisterPage = () => {
         <Input
           label="Secure Password"
           type="password"
+          autoComplete="new-password"
           placeholder="Minimum 6 characters"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -264,7 +269,7 @@ export const RegisterPage = () => {
 
       <div className="mt-8 text-center text-xs text-light-text-muted border-t pt-6 dark:border-dark-border font-medium">
         Already have an account?{" "}
-        <Link to="/login" className="text-primary hover:underline font-bold">
+        <Link to="/login" className="min-h-11 inline-flex items-center px-1 text-primary hover:underline font-bold">
           Sign In
         </Link>
       </div>
@@ -312,7 +317,7 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
+    <div className="w-full max-w-md mx-auto px-5 sm:px-7 py-8 sm:py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-serif font-bold text-light-text-main">
           Reset <span className="it">password</span>
@@ -342,6 +347,7 @@ export const ForgotPasswordPage = () => {
           <Input
             label="Your Account Email"
             type="email"
+            autoComplete="email"
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -355,7 +361,7 @@ export const ForgotPasswordPage = () => {
           <div className="text-center pt-2">
             <Link
               to="/login"
-              className="text-xs text-light-text-muted hover:text-primary transition-colors flex items-center justify-center gap-1"
+              className="min-h-11 text-xs text-light-text-muted hover:text-primary transition-colors flex items-center justify-center gap-1"
             >
               <FiArrowLeft /> Back to Login
             </Link>
@@ -398,7 +404,7 @@ export const ResetPasswordPage = () => {
     }
   };
   return (
-    <div className="w-full max-w-md mx-auto px-7 py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
+    <div className="w-full max-w-md mx-auto px-5 sm:px-7 py-8 sm:py-10 bg-cream border-2 border-dashed border-cherry/33 rounded-[26px] shadow-md text-left dark:bg-dark-surface dark:border-dark-border">
       <h1 className="text-3xl font-serif font-semibold mb-2">Choose a new password</h1>
       <p className="text-xs text-light-text-muted mb-6">
         Your reset link is valid for 30 minutes and can only be used once.
@@ -410,6 +416,7 @@ export const ResetPasswordPage = () => {
           <Input
             label="New password"
             type="password"
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -418,6 +425,7 @@ export const ResetPasswordPage = () => {
           <Input
             label="Confirm new password"
             type="password"
+            autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             required

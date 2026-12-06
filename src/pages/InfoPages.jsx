@@ -130,13 +130,13 @@ export const ContactPage = () => {
               </div>
             )}
             {instagramHandle && (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <FiInstagram className="text-cherry dark:text-[#f27a8b] shrink-0" size={16} />
                 <a
                   href={`https://instagram.com/${instagramHandle.replace("@", "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-cherry hover:underline"
+                  className="min-h-11 inline-flex items-center hover:text-cherry hover:underline break-all"
                 >
                   {instagramHandle}
                 </a>

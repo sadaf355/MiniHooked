@@ -33,7 +33,7 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
   };
   const tabs = ["dashboard", "orders", "wishlist", "profile"];
   return (
-    <main className="max-w-6xl mx-auto w-full px-5 md:px-8 py-8 md:py-10 space-y-7">
+    <main className="site-container py-8 md:py-10 space-y-7">
       <PageBanner
         breadcrumbs={[{ label: "My account", path: "/customer/dashboard" }]}
         eyebrow="My account"
@@ -115,17 +115,17 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
                     {o.status.replaceAll("_", " ")}
                   </p>
                 </div>
-                <Link className="text-cherry dark:text-[#f27a8b] text-xs font-bold hover:underline" to={`/order/${o.id}`}>
+                <Link className="min-h-11 inline-flex items-center px-2 text-cherry dark:text-[#f27a8b] text-xs font-bold hover:underline" to={`/order/${o.id}`}>
                   Details
                 </Link>
                 {o.paymentMethod === "UPI" && o.status === "payment_verification" && (
-                  <Link className="text-cherry dark:text-[#f27a8b] text-xs font-bold hover:underline" to={`/customer/payment/${o.id}`}>
+                  <Link className="min-h-11 inline-flex items-center px-2 text-cherry dark:text-[#f27a8b] text-xs font-bold hover:underline" to={`/customer/payment/${o.id}`}>
                     Payment details
                   </Link>
                 )}
                 {settings?.whatsappNumber && (
                   <a
-                    className="inline-flex items-center min-h-11 px-4 rounded-full bg-walnut hover:bg-cherry-deep text-ivory text-xs font-bold transition-colors"
+                    className="inline-flex items-center justify-center w-full sm:w-auto min-h-11 px-4 rounded-full bg-walnut hover:bg-cherry-deep text-ivory text-xs font-bold transition-colors text-center"
                     target="_blank"
                     rel="noreferrer"
                     href={`https://wa.me/${toWhatsAppNumber(settings.whatsappNumber)}?text=${encodeURIComponent(`Hello, here are my order details.\nOrder: #${o.id.slice(0, 8).toUpperCase()}\nItems: ${o.items.map((i) => `${i.product?.name || "Item"} x ${i.quantity}`).join(", ")}\nAmount: ${formatPrice(o.total)}\nAddress: ${[o.address?.house, o.address?.street, o.address?.area, o.address?.city, o.address?.state, o.address?.pincode].filter(Boolean).join(", ")}`)}`}
@@ -140,7 +140,7 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
                       value={returnReason[o.id] || ""}
                       onChange={(e) => setReturnReason((v) => ({ ...v, [o.id]: e.target.value }))}
                       placeholder="Describe the problem with your order"
-                      className="border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-3 py-2 min-h-11 text-sm flex-1 text-light-text-main focus:border-cherry focus:outline-none"
+                      className="border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-3 py-2 min-h-11 text-base sm:text-sm flex-1 text-light-text-main focus:border-cherry focus:outline-none"
                     />
                     <button
                       onClick={async () => {
@@ -194,35 +194,41 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
       {tab === "profile" && (
         <form
           onSubmit={save}
-          className="max-w-xl rounded-[26px] border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface p-6 space-y-4"
+          className="max-w-xl rounded-[26px] border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface p-4 sm:p-6 space-y-4"
         >
           <h2 className="font-serif font-bold text-[22px]">Profile details</h2>
           <label className="block text-sm font-semibold">
             Name
             <input
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 focus:border-cherry focus:outline-none"
+              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 text-base sm:text-sm focus:border-cherry focus:outline-none"
               required
             />
           </label>
           <label className="block text-sm font-semibold">
             Email
             <input
+              type="email"
+              autoComplete="email"
               value={user?.email || ""}
               disabled
-              className="block w-full min-h-11 border-2 border-walnut/15 dark:border-dark-border bg-oat/40 dark:bg-dark-bg/50 rounded-[14px] px-4 py-2.5 mt-1"
+              className="block w-full min-h-11 border-2 border-walnut/15 dark:border-dark-border bg-oat/40 dark:bg-dark-bg/50 rounded-[14px] px-4 py-2.5 mt-1 text-base sm:text-sm"
             />
           </label>
           <label className="block text-sm font-semibold">
             Phone
             <input
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 focus:border-cherry focus:outline-none"
+              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 text-base sm:text-sm focus:border-cherry focus:outline-none"
             />
           </label>
-          <button className="rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-7 min-h-11 text-sm font-bold cursor-pointer">
+          <button className="w-full sm:w-auto rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-7 min-h-11 text-sm font-bold cursor-pointer">
             Save changes
           </button>
         </form>
@@ -243,25 +249,25 @@ export const CustomerAddressesPage = () => {
   const { user } = useAuth();
   const addresses = user?.addresses || [];
   return (
-    <main className="max-w-5xl mx-auto px-5 py-10">
+    <main className="site-container max-w-5xl py-10">
       <h1 className="text-3xl font-serif font-normal">My addresses</h1>
       <p className="text-sm text-light-text-muted mt-2">
         Saved delivery addresses on your account.
       </p>
       {addresses.length ? (
-        <div className="grid md:grid-cols-2 gap-4 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           {addresses.map((a) => (
             <article
               key={a.id}
-              className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-5"
+              className="border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl p-5 min-w-0"
             >
-              <b>{a.fullName}</b>
-              <p className="text-sm mt-2">
+              <b className="break-words">{a.fullName}</b>
+              <p className="text-sm mt-2 break-words [overflow-wrap:anywhere]">
                 {[a.house, a.street, a.area, a.city, a.state, a.pincode, a.country]
                   .filter(Boolean)
                   .join(", ")}
               </p>
-              <p className="text-xs text-light-text-muted mt-1">{a.phone}</p>
+              <p className="text-xs text-light-text-muted mt-1 break-all">{a.phone}</p>
             </article>
           ))}
         </div>
@@ -270,7 +276,7 @@ export const CustomerAddressesPage = () => {
           No saved addresses yet. Add one during checkout.
         </p>
       )}
-      <Link to="/checkout" className="inline-block mt-6 text-primary text-sm font-bold">
+      <Link to="/checkout" className="min-h-11 inline-flex items-center mt-6 text-primary text-sm font-bold hover:underline">
         Continue to checkout
       </Link>
     </main>
@@ -300,29 +306,29 @@ export const OrderDetailsPage = () => {
       active = false;
     };
   }, [id]);
-  if (loading) return <main className="max-w-4xl mx-auto p-8">Loading order…</main>;
-  if (!order) return <main className="max-w-4xl mx-auto p-8">Order not found.</main>;
+  if (loading) return <main className="site-container max-w-4xl p-6 sm:p-8">Loading order…</main>;
+  if (!order) return <main className="site-container max-w-4xl p-6 sm:p-8">Order not found.</main>;
   return (
-    <main className="max-w-4xl mx-auto px-5 py-10 space-y-6">
-      <Link to="/customer/dashboard?tab=orders" className="text-primary text-sm">
+    <main className="site-container max-w-4xl py-8 md:py-10 space-y-6">
+      <Link to="/customer/dashboard?tab=orders" className="min-h-11 inline-flex items-center text-primary text-sm font-semibold hover:underline">
         ← Back to orders
       </Link>
       <header>
-        <h1 className="text-3xl font-serif font-normal">
+        <h1 className="text-3xl font-serif font-normal break-words">
           Order #{order.id.slice(0, 8).toUpperCase()}
         </h1>
         <p className="text-sm text-light-text-muted mt-2">
           {formatDate(order.date)} · {order.status.replaceAll("_", " ")}
         </p>
       </header>
-      <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6">
+      <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-4 sm:p-6">
         <h2 className="font-serif font-bold text-[22px] mb-2">Items</h2>
         {order.items.map((item, index) => (
-          <div key={index} className="flex justify-between border-b-2 border-dashed border-cherry/15 dark:border-dark-border py-3 text-sm">
-            <span>
+          <div key={index} className="flex justify-between gap-3 border-b-2 border-dashed border-cherry/15 dark:border-dark-border py-3 text-sm">
+            <span className="min-w-0 break-words">
               {item.product?.name || "Item"} × {item.quantity}
             </span>
-            <b>{formatPrice((item.product?.price || 0) * item.quantity)}</b>
+            <b className="shrink-0">{formatPrice((item.product?.price || 0) * item.quantity)}</b>
           </div>
         ))}
         <div className="flex justify-between items-baseline pt-4 mt-2 border-t-[3px] border-walnut dark:border-dark-text-main">
@@ -330,9 +336,9 @@ export const OrderDetailsPage = () => {
           <span className="font-serif font-bold text-[26px] text-cherry dark:text-[#f27a8b]">{formatPrice(order.total)}</span>
         </div>
       </section>
-      <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6">
+      <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-4 sm:p-6">
         <h2 className="font-serif font-bold text-[22px]">Delivery address</h2>
-        <p className="text-sm mt-2">
+        <p className="text-sm mt-2 break-words [overflow-wrap:anywhere]">
           {[
             order.shippingAddress?.name,
             order.shippingAddress?.house,
@@ -345,21 +351,21 @@ export const OrderDetailsPage = () => {
             .filter(Boolean)
             .join(", ")}
         </p>
-        <p className="text-sm text-light-text-muted">{order.shippingAddress?.phone}</p>
+        <p className="text-sm text-light-text-muted break-all">{order.shippingAddress?.phone}</p>
       </section>
       {order.trackingNumber && (
-        <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6">
+        <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-4 sm:p-6">
           <h2 className="font-serif font-bold text-[22px]">Tracking</h2>
-          <p className="text-sm mt-2">{order.trackingNumber}</p>
+          <p className="text-sm mt-2 break-all">{order.trackingNumber}</p>
         </section>
       )}
       {order.paymentUtr && (
-        <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-6">
+        <section className="border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface rounded-[26px] p-4 sm:p-6">
           <h2 className="font-serif font-bold text-[22px]">Payment proof</h2>
-          <p className="text-sm mt-2">UTR: {order.paymentUtr}</p>
+          <p className="text-sm mt-2 break-all">UTR: {order.paymentUtr}</p>
           {order.paymentScreenshot && (
             <a
-              className="text-cherry dark:text-[#f27a8b] underline text-sm font-bold"
+              className="min-h-11 inline-flex items-center text-cherry dark:text-[#f27a8b] underline text-sm font-bold"
               href={order.paymentScreenshot}
               target="_blank"
               rel="noreferrer"
@@ -371,7 +377,7 @@ export const OrderDetailsPage = () => {
       )}
       {settings?.whatsappNumber && (
         <a
-          className="rounded-full bg-walnut hover:bg-cherry-deep text-ivory px-6 min-h-11 inline-flex items-center text-sm font-bold transition-colors"
+          className="w-full sm:w-auto justify-center rounded-full bg-walnut hover:bg-cherry-deep text-ivory px-6 min-h-11 inline-flex items-center text-sm font-bold transition-colors text-center"
           target="_blank"
           rel="noreferrer"
           href={`https://wa.me/${toWhatsAppNumber(settings.whatsappNumber)}?text=${encodeURIComponent(`Hello, my order is #${order.id.slice(0, 8).toUpperCase()}.\nItems: ${order.items.map((i) => `${i.product?.name || "Item"} x ${i.quantity}`).join(", ")}\nAmount: ${formatPrice(order.total)}\nAddress: ${[order.shippingAddress?.house, order.shippingAddress?.street, order.shippingAddress?.area, order.shippingAddress?.city, order.shippingAddress?.state, order.shippingAddress?.pincode].filter(Boolean).join(", ")}`)}`}
@@ -381,7 +387,7 @@ export const OrderDetailsPage = () => {
       )}
       {order.status === "delivered" && (
         <form
-          className="border-2 border-dashed border-cherry/33 bg-cream dark:bg-dark-surface dark:border-dark-border rounded-[26px] p-6 space-y-3"
+          className="border-2 border-dashed border-cherry/33 bg-cream dark:bg-dark-surface dark:border-dark-border rounded-[26px] p-4 sm:p-6 space-y-3"
           onSubmit={async (e) => {
             e.preventDefault();
             try {
@@ -397,11 +403,11 @@ export const OrderDetailsPage = () => {
           <textarea
             value={returnReason}
             onChange={(e) => setReturnReason(e.target.value)}
-            className="w-full border-2 border-walnut/20 bg-white dark:bg-dark-bg dark:border-dark-border rounded-[14px] p-3 text-sm text-light-text-main focus:border-cherry focus:outline-none"
+            className="w-full border-2 border-walnut/20 bg-white dark:bg-dark-bg dark:border-dark-border rounded-[14px] p-3 text-base sm:text-sm text-light-text-main focus:border-cherry focus:outline-none"
             placeholder="Tell us what went wrong with your order and we will get back to you"
             rows={3}
           />
-          <button className="rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-6 min-h-11 text-sm font-bold cursor-pointer">
+          <button className="w-full sm:w-auto rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-6 min-h-11 text-sm font-bold cursor-pointer">
             Send message
           </button>
         </form>
