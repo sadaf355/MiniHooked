@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Link } from "react-router-dom";
-import { useProducts, useNotification, useSettings } from "../hooks";
+import { useProducts } from "../hooks";
 import { Button, EmptyState } from "../components";
-import { FiArrowRight, FiMail } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 
 const CATEGORY_MAP = {
   plushies: {
@@ -35,22 +35,10 @@ const CATEGORY_MAP = {
 export const CategoriesPage = () => {
   usePageTitle("Categories");
   const { categories } = useProducts();
-  const { showSuccess } = useNotification();
-  const { settings } = useSettings();
-  const storeName = settings?.storeName || "our store";
-  const [emailInput, setEmailInput] = useState("");
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (emailInput.trim()) {
-      showSuccess(`Welcome to the ${storeName} family! Check your inbox soon.`);
-      setEmailInput("");
-    }
-  };
 
   const finalCategories = categories;
 
@@ -270,46 +258,6 @@ export const CategoriesPage = () => {
               </Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 5. NEWSLETTER CARD */}
-      <section className="bg-primary text-[#fbf6ee] py-12 px-6 md:px-12 w-full text-left relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#fbf6ee]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 relative z-10">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-[#fbf6ee]/15 rounded-2xl flex items-center justify-center text-xl text-[#fbf6ee] hidden sm:flex shrink-0">
-              <FiMail size={22} />
-            </div>
-            <div>
-              <h2 className="text-xl md:text-2xl font-serif font-semibold tracking-wide text-[#fbf6ee]">
-                Stay Inspired <span>❤️</span>
-              </h2>
-              <p className="text-xs text-[#fbf6ee]/90 mt-1 max-w-md">
-                Get updates on new arrivals, special offers and handmade stories.
-              </p>
-            </div>
-          </div>
-
-          <form
-            onSubmit={handleSubscribe}
-            className="flex flex-col sm:flex-row w-full lg:w-auto max-w-md gap-2 shrink-0"
-          >
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              className="min-h-11 bg-[#fbf6ee] text-[#3a2e2a] placeholder-[#5c4d46] text-xs px-4 py-3 rounded-full flex-1 focus:ring-2 focus:ring-[#fbf6ee] border-none focus:outline-none"
-              required
-            />
-            <button
-              type="submit"
-              className="min-h-11 bg-ink hover:bg-ink/90 text-[#fbf6ee] text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-full transition-colors cursor-pointer"
-            >
-              Subscribe
-            </button>
-          </form>
         </div>
       </section>
     </div>
