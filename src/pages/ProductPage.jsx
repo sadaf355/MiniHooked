@@ -85,7 +85,7 @@ const isMeaningfulOption = (val, ignored) => {
 export const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { getProductById, getRelatedProducts } = useProducts();
+  const { products, getProductById, getRelatedProducts } = useProducts();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { showSuccess, showError } = useNotification();
@@ -843,14 +843,17 @@ export const ProductPage = () => {
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="border-t border-light-border dark:border-dark-border pt-10 space-y-6">
-          <h2 className="font-serif font-normal text-2xl text-light-text-main">
+        <section className="border-t-2 border-dashed border-cherry/20 dark:border-dark-border pt-10 space-y-6">
+          <h2 className="font-serif font-bold text-2xl sm:text-3xl text-light-text-main">
             You may also love
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {related.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            {related
+              .slice(0, 4)
+              .map((r) => products.find((item) => item.id === r.id) || r)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
           </div>
         </section>
       )}

@@ -4,7 +4,7 @@ import { FiInstagram, FiMail, FiPhone } from "react-icons/fi";
 import { useSettings, useProducts } from "../hooks";
 
 const linkClass =
-  "inline-flex items-center justify-center min-h-11 text-[15px] text-ivory/90 hover:text-ivory hover:underline transition-colors";
+  "inline-flex items-center justify-center min-h-11 min-w-11 px-3 text-[15px] text-ivory/90 hover:text-ivory hover:underline transition-colors";
 
 export const Footer = () => {
   const { settings } = useSettings();
