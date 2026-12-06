@@ -37,9 +37,15 @@ export const WishlistPage = () => {
           }
         />
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-[14px] gap-y-[34px] lg:gap-x-6 lg:gap-y-10 items-start">
+        <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-[14px] gap-y-[34px] lg:gap-x-6 lg:gap-y-10 items-start">
           {wishlistItems.map((product, idx) => (
-            <div key={product.id} className={cn(idx % 2 === 1 && "mt-[26px] lg:mt-[30px]")}>
+            <div
+              key={product.id}
+              className={cn(
+                idx % 2 === 1 && "min-[340px]:mt-[26px] md:mt-0 lg:mt-[30px]",
+                idx % 3 === 1 && "md:mt-[30px] lg:mt-0",
+              )}
+            >
               <ProductCard
                 product={{
                   ...product,

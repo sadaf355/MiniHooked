@@ -420,20 +420,27 @@ export const ProductPage = () => {
                       <FiChevronRight size={20} />
                     </button>
 
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 rounded-full bg-bg-warm/85 dark:bg-dark-surface/85 px-3 py-1.5 border border-light-border/70 dark:border-dark-border backdrop-blur-xs">
+                    <div
+                      aria-label="Photo indicator dots"
+                      className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-0.5 rounded-full bg-bg-warm/85 dark:bg-dark-surface/85 px-2 border border-light-border/70 dark:border-dark-border backdrop-blur-xs max-w-[90%] overflow-x-auto"
+                    >
                       {galleryImages.map((_, idx) => (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => setActiveIndex(idx)}
                           aria-label={`Go to photo ${idx + 1}`}
-                          className={cn(
-                            "h-2 rounded-full transition-all cursor-pointer",
-                            safeIndex === idx
-                              ? "w-5 bg-primary"
-                              : "w-2 bg-light-text-muted/40 hover:bg-primary/60",
-                          )}
-                        />
+                          className="min-w-8 min-h-11 inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <span
+                            className={cn(
+                              "h-2 rounded-full transition-all block",
+                              safeIndex === idx
+                                ? "w-5 bg-primary"
+                                : "w-2 bg-light-text-muted/40 hover:bg-primary/60",
+                            )}
+                          />
+                        </button>
                       ))}
                     </div>
 
@@ -460,7 +467,7 @@ export const ProductPage = () => {
 
           {galleryImages.length > 1 && (
             <div
-              className="grid grid-cols-5 sm:grid-cols-6 gap-2.5"
+              className="flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-6 sm:overflow-visible sm:pb-0 max-w-full"
               role="group"
               aria-label="Product thumbnails"
             >
@@ -474,7 +481,7 @@ export const ProductPage = () => {
                     aria-label={`View photo ${idx + 1} of ${product.name}`}
                     aria-pressed={selected}
                     className={cn(
-                      "min-w-11 min-h-11 aspect-square rounded-2xl overflow-hidden bg-bg-soft transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary",
+                      "w-16 h-16 shrink-0 sm:w-full sm:h-auto min-w-11 min-h-11 aspect-square rounded-2xl overflow-hidden bg-bg-soft transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-primary",
                       selected
                         ? "border-2 border-primary"
                         : "border border-light-border hover:border-primary/60 dark:border-dark-border",

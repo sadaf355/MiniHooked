@@ -363,7 +363,7 @@ export const CategoryPage = () => {
                 aria-label="Sort category products"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-11 text-sm font-semibold bg-white text-light-text-main dark:bg-dark-surface border-2 border-walnut/20 dark:border-dark-border rounded-full py-2 px-4 focus:border-cherry focus:outline-none"
+                className="min-h-11 text-base md:text-sm font-semibold bg-white text-light-text-main dark:bg-dark-surface border-2 border-walnut/20 dark:border-dark-border rounded-full py-2 px-4 focus:border-cherry focus:outline-none"
               >
                 <option value="newest">Newest First</option>
                 <option value="price-low">Price: Low to High</option>
@@ -387,13 +387,13 @@ export const CategoryPage = () => {
               }
             />
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-x-[14px] gap-y-[34px] md:gap-x-6 md:gap-y-10 items-start">
+            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-x-[14px] gap-y-[34px] md:gap-x-6 md:gap-y-10 items-start">
               {sortedProducts.map((p, idx) => (
                 <div
                   key={p.id}
                   className={cn(
-                    idx % 2 === 1 && "mt-[26px] md:mt-0",
-                    idx % 3 === 1 && "md:mt-[30px]",
+                    idx % 2 === 1 && "min-[340px]:mt-[26px] md:mt-0 lg:mt-[26px] xl:mt-0",
+                    idx % 3 === 1 && "md:mt-[30px] lg:mt-0 xl:mt-[30px]",
                   )}
                 >
                   <ProductCard product={p} />

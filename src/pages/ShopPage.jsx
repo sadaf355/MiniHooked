@@ -444,7 +444,7 @@ export const ShopPage = () => {
               placeholder="Search crochet bouquets, keychains..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-11 pl-11 pr-11 py-2.5 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface text-light-text-main placeholder:text-light-text-muted/70 rounded-[14px] focus:border-cherry dark:focus:border-[#f27a8b] focus:outline-none text-[15px]"
+              className="w-full min-h-11 pl-11 pr-11 py-2.5 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface text-light-text-main placeholder:text-light-text-muted/70 rounded-[14px] focus:border-cherry dark:focus:border-[#f27a8b] focus:outline-none text-base md:text-[15px]"
             />
             {searchQuery && (
               <button
@@ -495,7 +495,7 @@ export const ShopPage = () => {
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-11 text-xs font-bold uppercase tracking-wider bg-white text-light-text-main dark:bg-dark-surface border-2 border-walnut/20 dark:border-dark-border rounded-full py-2 px-4 focus:border-cherry focus:outline-none"
+                className="min-h-11 text-base md:text-xs font-bold uppercase tracking-wider bg-white text-light-text-main dark:bg-dark-surface border-2 border-walnut/20 dark:border-dark-border rounded-full py-2 px-4 focus:border-cherry focus:outline-none"
               >
                 <option value="relevance">Relevance</option>
                 <option value="best-selling">Featured</option>
@@ -523,7 +523,7 @@ export const ShopPage = () => {
             <div
               className={cn(
                 isGrid
-                  ? "grid grid-cols-2 md:grid-cols-3 gap-x-[14px] gap-y-[34px] md:gap-x-6 md:gap-y-10 items-start"
+                  ? "grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-x-[14px] gap-y-[34px] md:gap-x-6 md:gap-y-10 items-start"
                   : "space-y-4",
               )}
             >
@@ -533,7 +533,7 @@ export const ShopPage = () => {
                     <div
                       key={p.id}
                       onClick={() => navigate(`/product/${p.id}`)}
-                      className="group border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[26px] p-4 bg-cream dark:bg-dark-surface hover:shadow-md transition-all flex items-center gap-4 text-left cursor-pointer"
+                      className="group border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[26px] p-4 bg-cream dark:bg-dark-surface hover:shadow-md transition-all flex flex-wrap sm:flex-nowrap items-center gap-4 text-left cursor-pointer"
                     >
                       <div className="w-20 h-20 rounded-[16px] overflow-hidden bg-oat knit flex-shrink-0 flex items-center justify-center relative stitch-photo-frame">
                         {p.image || p.images?.[0] ? (
@@ -562,7 +562,7 @@ export const ShopPage = () => {
                           {p.description}
                         </p>
                       </div>
-                      <div className="text-right flex flex-col items-end gap-2">
+                      <div className="w-full sm:w-auto sm:text-right flex flex-row sm:flex-col items-center sm:items-end justify-between gap-2">
                         <span className="text-base font-serif font-bold text-cherry dark:text-[#f27a8b]">
                           {formatPrice(p.price)}
                         </span>
@@ -583,8 +583,8 @@ export const ShopPage = () => {
                   <div
                     key={p.id}
                     className={cn(
-                      idx % 2 === 1 && "mt-[26px] md:mt-0",
-                      idx % 3 === 1 && "md:mt-[30px]",
+                      idx % 2 === 1 && "min-[340px]:mt-[26px] md:mt-0 lg:mt-[26px] xl:mt-0",
+                      idx % 3 === 1 && "md:mt-[30px] lg:mt-0 xl:mt-[30px]",
                     )}
                   >
                     <ProductCard product={p} />

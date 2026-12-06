@@ -232,7 +232,7 @@ export const HomePage = () => {
 
                   {/* Arch Photo Right on desktop, first on phones */}
                   <div className="order-1 lg:order-2 flex justify-center">
-                    <div className="relative w-full max-w-[420px] aspect-[4/5]">
+                    <div className="relative w-full max-w-[260px] min-[375px]:max-w-[320px] sm:max-w-[380px] lg:max-w-[420px] [@media(max-height:500px)]:max-w-[200px] aspect-[4/5]">
                       {/* Soft Blush circle behind arch */}
                       <div
                         aria-hidden="true"
@@ -309,7 +309,7 @@ export const HomePage = () => {
             {loading ? (
               <CategoryGridSkeleton count={4} />
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {categories.map((cat) => (
                   <CategoryTile
                     key={cat.id}
@@ -376,11 +376,11 @@ export const HomePage = () => {
             {loading ? (
               <ProductGridSkeleton count={4} />
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-[14px] gap-y-[34px] lg:gap-x-6 lg:gap-y-10 items-start">
+              <div className="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-4 gap-x-[14px] gap-y-[34px] lg:gap-x-6 lg:gap-y-10 items-start">
                 {shownProducts.map((product, idx) => (
                   <div
                     key={product.id}
-                    className={cn(idx % 2 === 1 && "mt-[26px] lg:mt-[30px]")}
+                    className={cn(idx % 2 === 1 && "min-[340px]:mt-[26px] lg:mt-[30px]")}
                   >
                     <ProductCard product={product} />
                   </div>

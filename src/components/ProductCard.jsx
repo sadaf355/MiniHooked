@@ -116,12 +116,12 @@ export const ProductCard = ({ product, className }) => {
         </div>
 
         {/* Name & Category */}
-        <div className="mt-[14px] flex flex-col flex-1">
-          <h3 className="font-serif italic font-medium text-[18px] md:text-[21px] text-light-text-main group-hover:text-cherry dark:group-hover:text-[#f27a8b] transition-colors line-clamp-2 leading-snug">
+        <div className="mt-[14px] flex flex-col flex-1 min-w-0">
+          <h3 className="font-serif italic font-medium text-[17px] sm:text-[18px] md:text-[21px] text-light-text-main [@media(hover:hover)]:group-hover:text-cherry dark:[@media(hover:hover)]:group-hover:text-[#f27a8b] transition-colors line-clamp-2 leading-snug break-words">
             {name}
           </h3>
-          <div className="mt-1 flex items-center justify-between gap-2 text-[14px] text-light-text-muted">
-            {category && <span>{category}</span>}
+          <div className="mt-1 flex items-center justify-between gap-2 text-[14px] text-light-text-muted min-w-0">
+            {category && <span className="truncate">{category}</span>}
             {reviewCount > 0 && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold">
                 <FiStar className="fill-cherry text-cherry dark:fill-[#f27a8b] dark:text-[#f27a8b]" size={13} />
