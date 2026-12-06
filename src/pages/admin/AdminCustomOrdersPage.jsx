@@ -122,18 +122,18 @@ export const AdminCustomOrdersPage = () => {
       );
     if (req.status === "accepted" && req.approved)
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-soft text-highlight border border-highlight/20 dark:bg-dark-bg dark:text-sage-soft">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-walnut text-ivory border border-walnut dark:bg-[#483220] dark:text-[#f5ebdd]">
           Accepted
         </span>
       );
     if (req.status === "accepted")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-lavender text-ink border border-ink/15 dark:bg-dark-bg dark:text-lavender">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush-soft text-cherry-deep border border-cherry/25 dark:bg-dark-bg dark:text-[#f27a8b]">
           Quoted
         </span>
       );
     return (
-      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sand text-ink border border-ink/15 dark:bg-dark-bg dark:text-sand">
+      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-oat text-walnut border border-walnut/20 dark:bg-dark-bg dark:text-oat">
         New
       </span>
     );
@@ -198,7 +198,7 @@ export const AdminCustomOrdersPage = () => {
           <span className="text-xl font-bold text-light-text-main font-serif mt-1">
             {stats.accepted}
           </span>
-          <span className="text-xs text-highlight dark:text-sage-soft font-semibold block mt-0.5">
+          <span className="text-xs text-cherry dark:text-[#f27a8b] font-bold block mt-0.5">
             In progress
           </span>
         </div>
@@ -351,7 +351,7 @@ export const AdminCustomOrdersPage = () => {
                           <>
                             <button
                               onClick={(e) => handleOpenQuote(e, req)}
-                              className="min-w-11 min-h-11 inline-flex items-center justify-center text-highlight hover:bg-sage-soft dark:text-sage-soft dark:hover:bg-dark-bg rounded-full transition-colors cursor-pointer"
+                              className="min-w-11 min-h-11 inline-flex items-center justify-center text-cherry hover:bg-blush-soft dark:text-[#f27a8b] dark:hover:bg-dark-bg rounded-full transition-colors cursor-pointer"
                               title="Accept & Send Quote"
                               aria-label="Accept and send quote"
                             >
@@ -418,8 +418,8 @@ export const AdminCustomOrdersPage = () => {
             </div>
 
             {selectedReq.quotedPrice && (
-              <div className="p-4 border border-highlight/20 rounded-2xl bg-sage-soft/50 dark:bg-dark-bg text-xs space-y-2">
-                <strong className="block text-highlight dark:text-sage-soft uppercase text-[10px]">
+              <div className="p-4 border border-cherry/25 rounded-2xl bg-blush-soft/60 dark:bg-dark-bg text-xs space-y-2">
+                <strong className="block text-cherry-deep dark:text-[#f27a8b] uppercase text-[10px]">
                   Active Quotation Sent
                 </strong>
                 <div className="grid grid-cols-2 gap-2 text-light-text-main font-semibold">
@@ -465,7 +465,7 @@ export const AdminCustomOrdersPage = () => {
       >
         <form onSubmit={handleQuoteSubmit} className="space-y-4 text-left">
           <Input
-            label="Quoted Price ($) *"
+            label="Quoted Price (₹) *"
             type="number"
             step="0.01"
             value={quotePrice}

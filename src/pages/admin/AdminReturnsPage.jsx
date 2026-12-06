@@ -74,18 +74,18 @@ export const AdminReturnsPage = () => {
     const lower = status.toLowerCase();
     if (lower === "approved" || lower === "completed")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-soft text-highlight border border-highlight/20 dark:bg-dark-bg dark:text-sage-soft">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-walnut text-ivory border border-walnut dark:bg-[#483220] dark:text-[#f5ebdd]">
           Resolved
         </span>
       );
     if (lower === "rejected")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush text-primary border border-primary/20 dark:bg-dark-bg dark:text-blush">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush text-cherry-deep border border-cherry/25 dark:bg-dark-bg dark:text-[#f27a8b]">
           Closed
         </span>
       );
     return (
-      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sand text-ink border border-ink/15 dark:bg-dark-bg dark:text-sand">
+      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-oat text-walnut border border-walnut/20 dark:bg-dark-bg dark:text-oat">
         Open
       </span>
     );
@@ -163,7 +163,7 @@ export const AdminReturnsPage = () => {
           <span className="text-xl font-bold text-light-text-main font-serif mt-1">
             {stats.resolved}
           </span>
-          <span className="text-xs text-highlight dark:text-sage-soft font-semibold block mt-0.5">
+          <span className="text-xs text-cherry dark:text-[#f27a8b] font-semibold block mt-0.5">
             Marked resolved
           </span>
         </div>
@@ -296,7 +296,7 @@ export const AdminReturnsPage = () => {
                           <>
                             <button
                               onClick={(e) => handleApprove(e, r)}
-                              className="min-w-11 min-h-11 inline-flex items-center justify-center text-highlight hover:bg-sage-soft rounded-full transition-colors cursor-pointer dark:text-sage-soft dark:hover:bg-dark-bg"
+                              className="min-w-11 min-h-11 inline-flex items-center justify-center text-cherry hover:bg-blush-soft rounded-full transition-colors cursor-pointer dark:text-[#f27a8b] dark:hover:bg-dark-bg"
                               title="Mark issue resolved"
                               aria-label="Mark issue resolved"
                             >

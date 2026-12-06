@@ -285,7 +285,7 @@ export const CheckoutPage = () => {
                     type="button"
                     onClick={handleSaveAddress}
                     disabled={isSavingAddress}
-                    className="bg-primary hover:bg-primary-hover text-[#fbf6ee] px-5 min-h-11 rounded-full font-bold uppercase text-xs cursor-pointer disabled:opacity-60"
+                    className="bg-cherry hover:bg-cherry-deep text-ivory px-5 min-h-11 rounded-full font-bold uppercase text-xs cursor-pointer disabled:opacity-60"
                   >
                     {isSavingAddress ? "Saving..." : "Save Address"}
                   </button>

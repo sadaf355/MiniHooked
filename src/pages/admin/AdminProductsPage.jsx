@@ -169,7 +169,7 @@ export const AdminProductsPage = () => {
           <span className="text-xl font-bold text-light-text-main font-serif mt-1">
             {publishedProducts}
           </span>
-          <span className="text-xs text-highlight dark:text-sage-soft block mt-0.5 font-semibold">
+          <span className="text-xs text-cherry dark:text-[#f27a8b] block mt-0.5 font-semibold">
             Visible on store
           </span>
         </div>
@@ -198,7 +198,7 @@ export const AdminProductsPage = () => {
           <span className="text-xl font-bold text-light-text-main font-serif mt-1">
             {formatPrice(totalSalesVal)}
           </span>
-          <span className="text-xs text-highlight dark:text-sage-soft block mt-0.5 font-semibold">
+          <span className="text-xs text-cherry dark:text-[#f27a8b] block mt-0.5 font-semibold">
             From all products
           </span>
         </div>
@@ -343,10 +343,10 @@ export const AdminProductsPage = () => {
                           className={cn(
                             "text-[10px] font-bold uppercase tracking-wider mt-0.5",
                             stockVal === 0
-                              ? "text-primary dark:text-blush"
+                              ? "text-cherry dark:text-[#f27a8b]"
                               : stockVal <= 5
-                                ? "text-ink dark:text-sand"
-                                : "text-highlight dark:text-sage-soft",
+                                ? "text-walnut dark:text-oat"
+                                : "text-cherry-deep dark:text-[#f5ebdd]",
                           )}
                         >
                           {stockVal === 0
@@ -365,8 +365,8 @@ export const AdminProductsPage = () => {
                         className={cn(
                           "min-h-11 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border cursor-pointer select-none",
                           isDraft
-                            ? "bg-blush text-primary border-primary/20 dark:bg-dark-bg dark:text-blush"
-                            : "bg-sage-soft text-highlight border-highlight/20 dark:bg-dark-bg dark:text-sage-soft",
+                            ? "bg-blush text-walnut border-walnut/20 dark:bg-dark-bg dark:text-blush"
+                            : "bg-blush-soft text-cherry-deep border-cherry/25 dark:bg-dark-bg dark:text-[#f5ebdd]",
                         )}
                       >
                         {isDraft ? "Draft" : "Published"}
@@ -381,7 +381,7 @@ export const AdminProductsPage = () => {
                         className={cn(
                           "min-w-11 min-h-11 inline-flex items-center justify-center rounded-full border cursor-pointer transition-colors",
                           p.isFeatured
-                            ? "text-primary bg-sand border-primary/20 dark:bg-dark-bg dark:text-sand"
+                            ? "text-cherry-deep bg-blush-soft border-cherry/30 dark:bg-dark-bg dark:text-[#f27a8b]"
                             : "text-light-text-muted border-light-border bg-bg-warm dark:bg-dark-bg dark:border-dark-border",
                         )}
                       >

@@ -105,43 +105,43 @@ export const AdminOrdersPage = () => {
     const lower = status.toLowerCase();
     if (lower === "completed" || lower === "delivered")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-soft text-highlight border border-highlight/20 dark:bg-dark-bg dark:text-sage-soft">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-walnut text-ivory border border-walnut dark:bg-[#483220] dark:text-[#f5ebdd]">
           Delivered
         </span>
       );
     if (lower === "shipped")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-lavender text-ink border border-ink/15 dark:bg-dark-bg dark:text-lavender">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush-soft text-cherry-deep border border-cherry/25 dark:bg-dark-bg dark:text-[#f27a8b]">
           Shipped
         </span>
       );
     if (lower === "confirmed")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-soft text-highlight border border-highlight/20 dark:bg-dark-bg dark:text-sage-soft">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush-soft text-walnut border border-walnut/20 dark:bg-dark-bg dark:text-[#f5ebdd]">
           Confirmed
         </span>
       );
     if (lower === "packed")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-lavender text-ink border border-ink/15 dark:bg-dark-bg dark:text-lavender">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush text-walnut border border-walnut/20 dark:bg-dark-bg dark:text-blush">
           Packed
         </span>
       );
     if (lower === "processing")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sand text-ink border border-ink/15 dark:bg-dark-bg dark:text-sand">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-oat text-walnut border border-walnut/20 dark:bg-dark-bg dark:text-oat">
           Processing
         </span>
       );
     if (lower === "payment_verification")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sand text-ink border border-ink/15 dark:bg-dark-bg dark:text-sand">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-oat text-walnut border border-walnut/20 dark:bg-dark-bg dark:text-oat">
           Payment verification
         </span>
       );
     if (lower === "pending")
       return (
-        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush text-primary border border-primary/20 dark:bg-dark-bg dark:text-blush">
+        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blush text-cherry-deep border border-cherry/25 dark:bg-dark-bg dark:text-[#f27a8b]">
           Pending
         </span>
       );
@@ -254,7 +254,7 @@ export const AdminOrdersPage = () => {
           <span className="text-xl font-bold text-light-text-main font-serif mt-1">
             {stats.delivered}
           </span>
-          <span className="text-xs text-highlight dark:text-sage-soft font-semibold block mt-0.5">Completed</span>
+          <span className="text-xs text-cherry dark:text-[#f27a8b] font-semibold block mt-0.5">Completed</span>
         </div>
         <div className="p-4 border border-light-border bg-bg-soft/60 rounded-2xl shadow-xs dark:bg-dark-surface dark:border-dark-border flex flex-col justify-between">
           <span className="text-[10px] text-light-text-muted font-bold uppercase tracking-wider">
@@ -405,8 +405,8 @@ export const AdminOrdersPage = () => {
                         className={cn(
                           "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border",
                           ord.paymentMethod === "COD"
-                            ? "bg-blush text-primary border-primary/20 dark:bg-dark-bg dark:text-blush"
-                            : "bg-sage-soft text-highlight border-highlight/20 dark:bg-dark-bg dark:text-sage-soft",
+                            ? "bg-blush text-cherry-deep border-cherry/20 dark:bg-dark-bg dark:text-blush"
+                            : "bg-blush-soft text-walnut border-walnut/20 dark:bg-dark-bg dark:text-[#f5ebdd]",
                         )}
                       >
                         {ord.paymentStatus === "paid"
@@ -454,7 +454,7 @@ export const AdminOrdersPage = () => {
                                   }
                                   window.location.reload();
                                 }}
-                                className="min-h-11 px-3 rounded-full bg-highlight text-[#fbf6ee] text-[10px] font-bold cursor-pointer"
+                                className="min-h-11 px-3 rounded-full bg-walnut text-ivory text-[10px] font-bold cursor-pointer"
                               >
                                 Mark paid
                               </button>
@@ -482,7 +482,7 @@ export const AdminOrdersPage = () => {
                                   }
                                   window.location.reload();
                                 }}
-                                className="min-h-11 px-3 rounded-full bg-primary text-[#fbf6ee] text-[10px] font-bold cursor-pointer"
+                                className="min-h-11 px-3 rounded-full bg-cherry text-ivory text-[10px] font-bold cursor-pointer"
                               >
                                 Reject
                               </button>
@@ -512,7 +512,7 @@ export const AdminOrdersPage = () => {
                                   "noopener,noreferrer",
                                 );
                             }}
-                            className="min-h-11 px-3 rounded-full bg-sage-soft text-highlight dark:bg-dark-bg dark:text-sage-soft text-[10px] font-bold cursor-pointer"
+                            className="min-h-11 px-3 rounded-full bg-blush-soft text-walnut dark:bg-dark-bg dark:text-[#f5ebdd] text-[10px] font-bold cursor-pointer"
                             title="Message customer on WhatsApp"
                           >
                             WhatsApp
@@ -647,7 +647,7 @@ export const AdminOrdersPage = () => {
               </div>
             )}
             {selectedOrder.internalNotes && (
-              <div className="rounded-xl bg-sand/60 dark:bg-dark-bg p-3 text-light-text-main">
+              <div className="rounded-xl bg-oat/60 dark:bg-dark-bg p-3 text-light-text-main">
                 <strong>Internal notes</strong>
                 <p className="mt-1 whitespace-pre-wrap">{selectedOrder.internalNotes}</p>
               </div>

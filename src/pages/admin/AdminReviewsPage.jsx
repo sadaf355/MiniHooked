@@ -114,7 +114,7 @@ export const AdminReviewsPage = () => {
           <span className="text-xl font-bold text-light-text-main font-serif mt-1">
             {stats.approved}
           </span>
-          <span className="text-xs text-highlight dark:text-sage-soft font-semibold block mt-0.5">
+          <span className="text-xs text-cherry dark:text-[#f27a8b] font-semibold block mt-0.5">
             Published reviews
           </span>
         </div>
@@ -145,7 +145,7 @@ export const AdminReviewsPage = () => {
           <span className="text-xl font-bold text-light-text-main font-serif mt-1">
             {stats.avg} / 5
           </span>
-          <span className="text-xs text-highlight dark:text-sage-soft font-semibold block mt-0.5">
+          <span className="text-xs text-cherry dark:text-[#f27a8b] font-semibold block mt-0.5">
             Satisfied score
           </span>
         </div>
@@ -284,10 +284,10 @@ export const AdminReviewsPage = () => {
                         className={cn(
                           "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border",
                           r.approved
-                            ? "bg-sage-soft text-highlight border-highlight/20 dark:bg-dark-bg dark:text-sage-soft"
+                            ? "bg-walnut text-ivory border-walnut dark:bg-[#483220] dark:text-[#f5ebdd]"
                             : r.status === "REJECTED"
-                              ? "bg-blush text-primary border-primary/20 dark:bg-dark-bg dark:text-blush"
-                              : "bg-sand text-ink border-ink/15 dark:bg-dark-bg dark:text-sand",
+                              ? "bg-blush text-cherry-deep border-cherry/25 dark:bg-dark-bg dark:text-[#f27a8b]"
+                              : "bg-oat text-walnut border-walnut/20 dark:bg-dark-bg dark:text-oat",
                         )}
                       >
                         {r.approved ? "Approved" : r.status === "REJECTED" ? "Rejected" : "Pending"}
@@ -313,7 +313,7 @@ export const AdminReviewsPage = () => {
                         {isPending && (
                           <button
                             onClick={(e) => handleApprove(e, r)}
-                            className="min-w-11 min-h-11 inline-flex items-center justify-center text-highlight hover:bg-sage-soft dark:text-sage-soft dark:hover:bg-dark-bg rounded-full transition-colors cursor-pointer"
+                            className="min-w-11 min-h-11 inline-flex items-center justify-center text-cherry hover:bg-blush-soft dark:text-[#f27a8b] dark:hover:bg-dark-bg rounded-full transition-colors cursor-pointer"
                             title="Approve review"
                             aria-label="Approve review"
                           >

@@ -209,7 +209,7 @@ export const ProductPage = () => {
         <p className="text-sm text-light-text-muted">Product not found.</p>
         <Link
           to="/shop"
-          className="mt-4 inline-flex items-center min-h-11 px-6 rounded-full bg-primary text-[#fbf6ee] text-xs font-bold uppercase tracking-wider"
+          className="mt-4 inline-flex items-center min-h-11 px-6 rounded-full bg-cherry text-ivory text-xs font-bold uppercase tracking-wider"
         >
           Back to Shop
         </Link>

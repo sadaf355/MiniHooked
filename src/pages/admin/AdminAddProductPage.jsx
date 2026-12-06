@@ -9,22 +9,21 @@ import { UploadService } from "../../services";
 
 const YARN_COLORS = {
   "blush pink": "#E29792",
-  "mint green": "#7E9F8E",
-  "lilac lavender": "#D6C7E2",
-  "sage green": "#7E9F8E",
+  "mint green": "#9DAA86",
+  "lilac": "#C8A2C8",
+  "sage green": "#9DAA86",
   "mustard yellow": "#E6C15C",
   "strawberry pink": "#E29792",
-  "dusty rose": "#B9726D",
-  "soft pink": "#F7CDC9",
-  "warm white": "#FCF6F5",
-  cream: "#FDF4E5",
-  lavender: "#D6C7E2",
+  "dusty rose": "#B5213A",
+  "soft pink": "#F2B8C0",
+  "warm white": "#FFF8EE",
+  cream: "#FBF4E8",
   orange: "#E28B5C",
   yellow: "#F4D068",
-  purple: "#A58FC3",
-  brown: "#A77B5D",
-  beige: "#D9C5B2",
-  default: "#B9726D",
+  purple: "#9C7BB8",
+  brown: "#4B3224",
+  beige: "#E6D5BC",
+  default: "#B5213A",
 };
 
 export const AdminAddProductPage = () => {
@@ -463,14 +462,14 @@ export const AdminAddProductPage = () => {
                   >
                     <img src={imgUrl} alt={`Product ${idx + 1}`} className="w-full h-full object-cover" />
                     {idx === 0 && (
-                      <span className="absolute top-1.5 left-1.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-[#fbf6ee]">
+                      <span className="absolute top-1.5 left-1.5 rounded-full bg-cherry px-2 py-0.5 text-[10px] font-bold text-ivory">
                         Cover
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => handleRemoveImage(idx)}
-                      className="absolute top-1 right-1 min-w-11 min-h-11 rounded-full bg-ink/80 text-[#fbf6ee] flex items-center justify-center cursor-pointer"
+                      className="absolute top-1 right-1 min-w-11 min-h-11 rounded-full bg-walnut/85 text-ivory flex items-center justify-center cursor-pointer"
                       aria-label={`Remove photo ${idx + 1}`}
                     >
                       <FiX size={14} />
@@ -583,7 +582,7 @@ export const AdminAddProductPage = () => {
                   onClick={() => setInStock(opt)}
                   className={`flex-1 min-h-11 py-2.5 text-xs font-bold rounded-xl border cursor-pointer select-none transition-all ${
                     inStock === opt
-                      ? "bg-primary border-primary text-[#fbf6ee]"
+                      ? "bg-cherry border-cherry text-ivory"
                       : "bg-bg-warm dark:bg-dark-bg border-light-border dark:border-dark-border text-light-text-muted hover:bg-bg-soft/40"
                   }`}
                 >
@@ -730,7 +729,7 @@ export const AdminAddProductPage = () => {
                   <span className="text-base font-serif font-semibold text-light-text-main">
                     {price ? formatPrice(parseFloat(price)) : "Price not set"}
                   </span>
-                  <span className="text-[10px] font-bold uppercase text-highlight dark:text-sage-soft">
+                  <span className="text-[10px] font-bold uppercase text-cherry dark:text-[#f27a8b]">
                     {inStock ? "In Stock" : "Sold Out"}
                   </span>
                 </div>

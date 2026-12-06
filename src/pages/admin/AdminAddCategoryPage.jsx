@@ -236,7 +236,7 @@ export const AdminAddCategoryPage = () => {
                     onClick={() => setStatus(st)}
                     className={`flex-1 min-h-11 py-2 text-xs font-bold rounded-xl border cursor-pointer select-none transition-all ${
                       status === st
-                        ? "bg-primary border-primary text-[#fbf6ee]"
+                        ? "bg-cherry border-cherry text-ivory"
                         : "bg-bg-warm dark:bg-dark-bg border-light-border dark:border-dark-border text-light-text-muted hover:bg-bg-soft/40"
                     }`}
                   >
@@ -259,7 +259,7 @@ export const AdminAddCategoryPage = () => {
                     onClick={() => setShowInMenu(opt)}
                     className={`flex-1 min-h-11 py-2 text-xs font-bold rounded-xl border cursor-pointer select-none transition-all ${
                       showInMenu === opt
-                        ? "bg-primary border-primary text-[#fbf6ee]"
+                        ? "bg-cherry border-cherry text-ivory"
                         : "bg-bg-warm dark:bg-dark-bg border-light-border dark:border-dark-border text-light-text-muted hover:bg-bg-soft/40"
                     }`}
                   >
@@ -282,7 +282,7 @@ export const AdminAddCategoryPage = () => {
                     onClick={() => setFeatured(opt)}
                     className={`flex-1 min-h-11 py-2 text-xs font-bold rounded-xl border cursor-pointer select-none transition-all ${
                       featured === opt
-                        ? "bg-primary border-primary text-[#fbf6ee]"
+                        ? "bg-cherry border-cherry text-ivory"
                         : "bg-bg-warm dark:bg-dark-bg border-light-border dark:border-dark-border text-light-text-muted hover:bg-bg-soft/40"
                     }`}
                   >

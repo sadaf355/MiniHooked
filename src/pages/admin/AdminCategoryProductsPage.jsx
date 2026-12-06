@@ -378,7 +378,7 @@ export const AdminCategoryProductsPage = () => {
                           "min-h-11 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider border cursor-pointer select-none",
                           isDraft
                             ? "bg-primary/15 text-primary border-primary/30 hover:bg-primary/25"
-                            : "bg-sage-soft text-accent border-accent/30 hover:bg-sage-soft/80",
+                            : "bg-blush-soft text-walnut border-cherry/25 hover:bg-blush/70 dark:bg-dark-bg dark:text-[#f5ebdd]",
                         )}
                       >
                         {isDraft ? "Draft" : "Published"}

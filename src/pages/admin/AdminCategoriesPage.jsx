@@ -111,14 +111,14 @@ export const AdminCategoriesPage = () => {
             <span className="text-xl font-bold text-light-text-main font-serif">
               {categories.length}
             </span>
-            <span className="text-xs text-highlight dark:text-sage-soft font-bold block mt-0.5">
+            <span className="text-xs text-cherry dark:text-[#f27a8b] font-bold block mt-0.5">
               Active collections
             </span>
           </div>
         </div>
 
         <div className="p-5 border border-light-border bg-bg-soft/60 rounded-3xl shadow-xs dark:bg-dark-surface dark:border-dark-border flex items-center gap-4">
-          <div className="p-3 bg-sage-soft text-highlight dark:bg-dark-bg dark:text-sage-soft rounded-2xl shrink-0">
+          <div className="p-3 bg-blush-soft text-cherry-deep dark:bg-dark-bg dark:text-[#f27a8b] rounded-2xl shrink-0">
             <FiFolder size={18} />
           </div>
           <div>
@@ -128,14 +128,14 @@ export const AdminCategoriesPage = () => {
             <span className="text-xl font-bold text-light-text-main font-serif">
               {totalProducts}
             </span>
-            <span className="text-xs text-highlight dark:text-sage-soft font-bold block mt-0.5">
+            <span className="text-xs text-cherry dark:text-[#f27a8b] font-bold block mt-0.5">
               Across all categories
             </span>
           </div>
         </div>
 
         <div className="p-5 border border-light-border bg-bg-soft/60 rounded-3xl shadow-xs dark:bg-dark-surface dark:border-dark-border flex items-center gap-4">
-          <div className="p-3 bg-sand text-ink dark:bg-dark-bg dark:text-sand rounded-2xl shrink-0">
+          <div className="p-3 bg-oat text-walnut dark:bg-dark-bg dark:text-oat rounded-2xl shrink-0">
             <FiFolder size={18} />
           </div>
           <div>
@@ -145,14 +145,14 @@ export const AdminCategoriesPage = () => {
             <span className="text-xl font-bold text-light-text-main font-serif">
               {activeCategories}
             </span>
-            <span className="text-xs text-highlight dark:text-sage-soft font-bold block mt-0.5">
+            <span className="text-xs text-cherry dark:text-[#f27a8b] font-bold block mt-0.5">
               Displayed on store
             </span>
           </div>
         </div>
 
         <div className="p-5 border border-light-border bg-bg-soft/60 rounded-3xl shadow-xs dark:bg-dark-surface dark:border-dark-border flex items-center gap-4">
-          <div className="p-3 bg-lavender text-ink dark:bg-dark-bg dark:text-lavender rounded-2xl shrink-0">
+          <div className="p-3 bg-blush text-walnut dark:bg-dark-bg dark:text-blush rounded-2xl shrink-0">
             <FiFolder size={18} />
           </div>
           <div>
@@ -267,7 +267,7 @@ export const AdminCategoriesPage = () => {
                           "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border",
                           isInactive
                             ? "bg-blush text-primary border-primary/20 dark:bg-dark-bg dark:text-blush"
-                            : "bg-sage-soft text-highlight border-highlight/20 dark:bg-dark-bg dark:text-sage-soft",
+                            : "bg-blush-soft text-walnut border-cherry/20 dark:bg-dark-bg dark:text-[#f5ebdd]",
                         )}
                       >
                         {isInactive ? "Inactive" : "Active"}
