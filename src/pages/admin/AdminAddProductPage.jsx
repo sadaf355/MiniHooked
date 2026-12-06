@@ -4,6 +4,7 @@ import { useProducts, useNotification } from "../../hooks";
 import { Button, Input, LoadingSpinner } from "../../components";
 import { FiArrowLeft, FiSave, FiImage, FiUploadCloud, FiX } from "react-icons/fi";
 import { cn } from "../../utils/cn";
+import { formatPrice } from "../../utils/formatters";
 import { UploadService } from "../../services";
 
 const YARN_COLORS = {
