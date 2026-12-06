@@ -1,10 +1,10 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import { Navbar, Footer, ToastContainer } from "../components";
+import { Navbar, Footer, ToastContainer, FloatingCartButton } from "../components";
 
 export const CustomerLayout = () => {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="relative flex flex-col min-h-screen overflow-x-clip">
       {/* Sticky Global Navigation */}
       <Navbar />
 
@@ -15,6 +15,9 @@ export const CustomerLayout = () => {
 
       {/* Footer */}
       <Footer />
+
+      {/* Floating Cart Button */}
+      <FloatingCartButton />
 
       {/* Global Alerts Container */}
       <ToastContainer />

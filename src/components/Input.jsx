@@ -13,31 +13,29 @@ export const Input = React.forwardRef(
       iconRight,
       className,
       wrapperClassName,
-      rows = 4, // for textarea
+      rows = 4,
       ...props
     },
     ref,
   ) => {
     const [showPassword, setShowPassword] = useState(false);
     const isTextArea = type === "textarea";
-
-    // Handle password toggle
     const isPassword = type === "password";
     const inputType = isPassword ? (showPassword ? "text" : "password") : type;
 
     const inputBaseStyles =
-      "w-full min-h-11 rounded-2xl border border-light-border bg-bg-warm/50 px-4 py-3 text-sm text-light-text-main transition-all placeholder:text-light-text-muted/75 focus:border-primary focus:bg-bg-warm focus:ring-1 focus:ring-primary dark:bg-dark-surface/50 dark:focus:bg-dark-surface focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed";
+      "w-full min-h-11 rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface px-4 py-2.5 text-[16px] text-light-text-main transition-colors placeholder:text-light-text-muted/70 focus:border-cherry dark:focus:border-[#f27a8b] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed";
 
     return (
       <div className={cn("flex flex-col gap-1.5 w-full text-left", wrapperClassName)}>
         {label && (
-          <label className="text-xs font-semibold uppercase tracking-wider text-light-text-muted">
+          <label className="text-xs font-bold uppercase tracking-wider text-light-text-muted">
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {iconLeft && (
-            <div className="absolute left-4 text-light-text-muted/80 pointer-events-none">
+            <div className="absolute left-4 text-light-text-muted pointer-events-none">
               {iconLeft}
             </div>
           )}
@@ -50,7 +48,7 @@ export const Input = React.forwardRef(
                 inputBaseStyles,
                 iconLeft && "pl-11",
                 iconRight && "pr-11",
-                error && "border-primary focus:border-primary focus:ring-primary",
+                error && "border-cherry focus:border-cherry",
                 className,
               )}
               {...props}
@@ -63,14 +61,13 @@ export const Input = React.forwardRef(
                 inputBaseStyles,
                 iconLeft && "pl-11",
                 iconRight || isPassword ? "pr-12" : "",
-                error && "border-primary focus:border-primary focus:ring-primary",
+                error && "border-cherry focus:border-cherry",
                 className,
               )}
               {...props}
             />
           )}
 
-          {/* Right Icon / Password Toggle */}
           {isPassword ? (
             <button
               type="button"
@@ -82,7 +79,7 @@ export const Input = React.forwardRef(
             </button>
           ) : (
             iconRight && (
-              <div className="absolute right-4 text-light-text-muted/80 pointer-events-none">
+              <div className="absolute right-4 text-light-text-muted pointer-events-none">
                 {iconRight}
               </div>
             )
@@ -90,9 +87,9 @@ export const Input = React.forwardRef(
         </div>
 
         {error ? (
-          <p className="text-xs text-primary mt-0.5">{error}</p>
+          <p className="text-xs font-semibold text-cherry dark:text-[#f27a8b] mt-0.5">{error}</p>
         ) : (
-          helperText && <p className="text-xs text-light-text-muted/85 mt-0.5">{helperText}</p>
+          helperText && <p className="text-xs text-light-text-muted mt-0.5">{helperText}</p>
         )}
       </div>
     );

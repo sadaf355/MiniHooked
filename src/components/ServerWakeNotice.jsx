@@ -34,7 +34,7 @@ export const ServerWakeNotice = () => {
   return (
     <div
       role="status"
-      className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-2xl bg-ink text-[#fbf6ee] px-5 py-4 text-sm shadow-lg"
+      className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-full bg-walnut text-ivory px-6 py-3.5 text-sm shadow-lg text-center"
     >
       Waking up the shop… the first visit can take up to a minute. Thanks for waiting!
     </div>

@@ -14,11 +14,12 @@ import {
 } from "react-icons/fi";
 import { cn } from "../utils/cn";
 import { useSettings } from "../hooks";
+import { YarnBallIcon } from "./YarnBallIcon";
 
 export const Sidebar = ({ className }) => {
   const location = useLocation();
   const { settings } = useSettings();
-  const storeName = settings?.storeName || "Admin";
+  const storeName = settings?.storeName || "MiniHooked";
 
   const menuIcons = {
     "/admin/dashboard": <FiGrid size={18} />,
@@ -49,26 +50,28 @@ export const Sidebar = ({ className }) => {
   return (
     <aside
       className={cn(
-        "w-64 bg-primary text-white flex flex-col h-full shrink-0 border-r border-primary/20 dark:bg-dark-surface dark:border-dark-border",
+        "w-64 bg-walnut text-ivory flex flex-col h-full shrink-0 border-r border-oat/15 dark:bg-dark-surface dark:border-dark-border",
         className,
       )}
     >
       {/* Brand Header */}
-      <div className="p-6 border-b border-white/10 dark:border-dark-border">
-        <Link to="/" className="min-h-11 flex flex-col justify-center text-left">
-          <span className="text-2xl font-serif font-semibold tracking-wide text-[#fbf6ee] leading-none">
-            {storeName}
-          </span>
-          <span className="text-[10px] uppercase tracking-[0.2em] font-sans font-bold mt-1.5 text-[#f3ebdd] block">
-            Admin Panel
-          </span>
+      <div className="p-6 border-b border-dashed border-oat/25 dark:border-dark-border">
+        <Link to="/" className="min-h-11 flex items-center gap-3 text-left">
+          <YarnBallIcon size={32} />
+          <div>
+            <span className="text-2xl font-serif font-bold tracking-tight text-ivory leading-none block">
+              {storeName}
+            </span>
+            <span className="text-[10px] uppercase tracking-[0.2em] font-sans font-bold mt-1 text-oat block">
+              Admin Panel
+            </span>
+          </div>
         </Link>
       </div>
 
       {/* Nav List */}
       <nav className="flex-1 px-4 py-6 overflow-y-auto space-y-1.5 text-left custom-scrollbar">
         {menuLinks.map((link) => {
-          // Check if current path matches active route
           const isActive =
             location.pathname === link.path ||
             (link.path === "/admin/categories" &&
@@ -80,11 +83,11 @@ export const Sidebar = ({ className }) => {
               key={link.path}
               to={link.path}
               className={cn(
-                "min-h-11 flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-xs font-semibold uppercase tracking-wider text-[#f3ebdd] hover:text-[#fbf6ee] hover:bg-[#fbf6ee]/10 transition-all",
-                isActive && "bg-[#fbf6ee]/20 text-[#fbf6ee] font-bold shadow-xs",
+                "min-h-11 flex items-center gap-3.5 px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-oat hover:text-ivory hover:bg-ivory/10 transition-colors",
+                isActive && "bg-cherry text-ivory shadow-xs",
               )}
             >
-              <span className={cn("shrink-0 text-[#f3ebdd]", isActive && "text-white")}>
+              <span className={cn("shrink-0 text-oat", isActive && "text-ivory")}>
                 {menuIcons[link.path] || <FiGrid size={18} />}
               </span>
               <span>{link.label}</span>

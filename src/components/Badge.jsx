@@ -3,21 +3,28 @@ import { cn } from "../utils/cn";
 
 export const Badge = ({
   children,
-  variant = "primary", // primary (dusty rose), secondary (blush pink), success/highlight (deep green), warning, error, neutral
-  size = "md", // sm, md
+  variant = "primary",
+  size = "md",
   className,
 }) => {
   const baseStyles =
-    "inline-flex items-center justify-center font-medium rounded-full tracking-wide uppercase";
+    "inline-flex items-center justify-center font-bold rounded-full tracking-wide uppercase";
 
   const variants = {
-    primary: "bg-primary/10 text-primary border border-primary/20",
-    secondary: "bg-secondary/10 text-secondary border border-secondary/20",
-    success: "bg-highlight text-[#fbf6ee] border border-highlight",
-    highlight: "bg-sage-soft text-highlight border border-highlight/20 dark:bg-dark-surface dark:text-sage-soft",
-    warning: "bg-sand text-ink border border-ink/15 dark:bg-dark-surface dark:text-sand",
-    error: "bg-blush text-primary border border-primary/20 dark:bg-dark-surface dark:text-blush",
-    neutral: "bg-bg-soft text-light-text-muted border border-light-border dark:bg-dark-surface",
+    primary:
+      "bg-blush-soft text-cherry-deep border border-cherry/30 dark:bg-[#5c2b33] dark:text-[#f5ebdd] dark:border-[#f27a8b]/40",
+    secondary:
+      "bg-blush text-walnut border border-walnut/20 dark:bg-[#5c2b33] dark:text-[#f5ebdd]",
+    success:
+      "bg-walnut text-ivory border border-walnut dark:bg-[#483220] dark:text-[#f5ebdd] dark:border-dark-border",
+    highlight:
+      "bg-blush text-walnut border border-cherry/25 dark:bg-dark-surface dark:text-[#f5ebdd] dark:border-dark-border",
+    warning:
+      "bg-oat text-walnut border border-walnut/25 dark:bg-dark-surface dark:text-oat dark:border-dark-border",
+    error:
+      "bg-cherry text-ivory border border-cherry dark:bg-cherry dark:text-ivory",
+    neutral:
+      "bg-cream text-light-text-muted border border-light-border dark:bg-dark-surface dark:border-dark-border",
   };
 
   const sizes = {
@@ -26,6 +33,8 @@ export const Badge = ({
   };
 
   return (
-    <span className={cn(baseStyles, variants[variant], sizes[size], className)}>{children}</span>
+    <span className={cn(baseStyles, variants[variant] || variants.primary, sizes[size], className)}>
+      {children}
+    </span>
   );
 };

@@ -12,33 +12,37 @@ export const PageBanner = ({
   categoryImage,
   categoryName,
   rightSlot,
+  align = "left",
   className,
 }) => {
   const showArch = Boolean(categoryImage || categoryName);
+  const isCentered = align === "center" && !showArch && !rightSlot;
 
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[2rem] border border-light-border dark:border-dark-border bg-bg-soft/75 dark:bg-dark-surface px-6 py-8 md:px-10 md:py-10 text-left",
+        "relative overflow-hidden rounded-[26px] border-2 border-dashed border-cherry/33 dark:border-[#f27a8b]/35 bg-cream dark:bg-dark-surface px-6 py-8 md:px-10 md:py-10",
+        isCentered ? "text-center" : "text-left",
         className,
       )}
     >
-      {/* Subtle decorative pastel blobs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none -top-12 -right-10 absolute w-48 h-48 rounded-full bg-blush/50 dark:bg-primary/10 blur-2xl"
+        className="pointer-events-none -top-12 -right-10 absolute w-48 h-48 rounded-full bg-blush/40 dark:bg-cherry/10 blur-2xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none -bottom-14 left-12 absolute w-44 h-44 rounded-full bg-sage-soft/50 dark:bg-highlight/10 blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none top-4 left-1/2 absolute w-32 h-32 rounded-full bg-lavender/45 dark:bg-lavender/5 blur-2xl"
+        className="pointer-events-none -bottom-14 left-12 absolute w-44 h-44 rounded-full bg-sage/20 dark:bg-sage/5 blur-2xl"
       />
 
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="max-w-2xl space-y-2.5">
+      <div
+        className={cn(
+          "relative z-10 flex flex-col gap-6",
+          !isCentered && "md:flex-row md:items-center justify-between",
+          isCentered && "items-center",
+        )}
+      >
+        <div className={cn("max-w-2xl space-y-2.5", isCentered && "mx-auto flex flex-col items-center")}>
           {breadcrumbs?.length > 0 && (
             <div className="mb-1">
               <Breadcrumb items={breadcrumbs} />
@@ -46,30 +50,30 @@ export const PageBanner = ({
           )}
 
           {eyebrow && (
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-highlight">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-cherry dark:text-[#f27a8b]">
               {eyebrow}
             </p>
           )}
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal text-light-text-main leading-[1.08] tracking-tight">
+          <h2 className="font-serif font-bold text-light-text-main leading-[1.08]">
             {title}
             {accent && (
               <>
                 {" "}
-                <em className="text-primary font-normal italic">{accent}</em>
+                <span className="it">{accent}</span>
               </>
             )}
-          </h1>
+          </h2>
 
           {subtitle && (
-            <p className="text-sm sm:text-base text-light-text-muted leading-relaxed max-w-xl">
+            <p className="text-[17px] text-light-text-muted leading-relaxed max-w-xl">
               {subtitle}
             </p>
           )}
         </div>
 
         {showArch ? (
-          <div className="w-28 sm:w-32 shrink-0 self-start md:self-center">
+          <div className="w-28 sm:w-32 shrink-0 self-start md:self-center rounded-t-[999px] rounded-b-[28px] outline-[3px] outline-dashed outline-cherry/65 outline-offset-[5px]">
             <ArchImage
               src={categoryImage}
               alt={categoryName || title}

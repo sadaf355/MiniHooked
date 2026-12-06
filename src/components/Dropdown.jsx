@@ -6,7 +6,7 @@ import { dropdownVariants } from "../animations";
 
 export const Dropdown = ({
   label,
-  options = [], // [{ value, label }]
+  options = [],
   value,
   onChange,
   placeholder = "Select an option",
@@ -19,7 +19,6 @@ export const Dropdown = ({
 
   const selectedOption = options.find((opt) => opt.value === value);
 
-  // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -31,9 +30,7 @@ export const Dropdown = ({
   }, []);
 
   const handleSelect = (optionValue) => {
-    if (onChange) {
-      onChange(optionValue);
-    }
+    if (onChange) onChange(optionValue);
     setIsOpen(false);
   };
 
@@ -43,7 +40,7 @@ export const Dropdown = ({
       ref={dropdownRef}
     >
       {label && (
-        <label className="text-xs font-semibold uppercase tracking-wider text-light-text-muted">
+        <label className="text-xs font-bold uppercase tracking-wider text-light-text-muted">
           {label}
         </label>
       )}
@@ -52,15 +49,15 @@ export const Dropdown = ({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "w-full min-h-11 rounded-2xl border border-light-border bg-bg-warm/50 px-4 py-3 text-sm text-left flex justify-between items-center text-light-text-main transition-all focus:border-primary focus:bg-bg-warm focus:ring-1 focus:ring-primary dark:bg-dark-surface/50 dark:focus:bg-dark-surface cursor-pointer",
-          isOpen && "border-primary bg-bg-warm",
-          error && "border-primary focus:border-primary focus:ring-primary",
+          "w-full min-h-11 rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface px-4 py-2.5 text-[15px] text-left flex justify-between items-center text-light-text-main transition-colors focus:border-cherry dark:focus:border-[#f27a8b] cursor-pointer",
+          isOpen && "border-cherry dark:border-[#f27a8b]",
+          error && "border-cherry",
           className,
         )}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <span className={cn(!selectedOption && "text-light-text-muted/65")}>
+        <span className={cn(!selectedOption && "text-light-text-muted/70")}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <motion.span
@@ -79,7 +76,7 @@ export const Dropdown = ({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="absolute left-0 right-0 z-50 mt-1 max-h-60 overflow-auto rounded-2xl border border-light-border bg-bg-warm py-1 shadow-lg dark:bg-dark-surface focus:outline-none"
+            className="absolute left-0 right-0 z-50 mt-1 max-h-60 overflow-auto rounded-[14px] border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-surface py-1 shadow-lg focus:outline-none"
             style={{ top: "100%" }}
             role="listbox"
           >
@@ -93,15 +90,15 @@ export const Dropdown = ({
                   key={option.value}
                   onClick={() => handleSelect(option.value)}
                   className={cn(
-                    "relative flex items-center justify-between px-4 py-2.5 text-sm text-light-text-main hover:bg-bg-soft/30 dark:hover:bg-dark-surface-hover/50 cursor-pointer transition-colors",
-                    option.value === value && "font-semibold text-primary bg-bg-soft/10",
+                    "relative flex items-center justify-between px-4 py-2.5 text-sm text-light-text-main hover:bg-blush-soft dark:hover:bg-dark-surface-hover cursor-pointer transition-colors",
+                    option.value === value && "font-bold text-cherry dark:text-[#f27a8b] bg-cream dark:bg-dark-surface-hover",
                   )}
                   role="option"
                   aria-selected={option.value === value}
                 >
                   <span>{option.label}</span>
                   {option.value === value && (
-                    <span className="text-primary">
+                    <span className="text-cherry dark:text-[#f27a8b]">
                       <FiCheck size={16} />
                     </span>
                   )}
@@ -112,7 +109,7 @@ export const Dropdown = ({
         )}
       </AnimatePresence>
 
-      {error && <p className="text-xs text-primary mt-0.5">{error}</p>}
+      {error && <p className="text-xs font-semibold text-cherry dark:text-[#f27a8b] mt-0.5">{error}</p>}
     </div>
   );
 };

@@ -17,6 +17,8 @@ export { ArchImage } from "./ArchImage";
 export { CategoryTile } from "./CategoryTile";
 export { StitchDivider } from "./StitchDivider";
 export { PageBanner } from "./PageBanner";
+export { YarnBallIcon } from "./YarnBallIcon";
+export { FloatingCartButton } from "./FloatingCartButton";
 export {
   ProductCardSkeleton,
   CategoryTileSkeleton,

@@ -5,34 +5,25 @@ import { cn } from "../utils/cn";
 import { FiCheckCircle, FiAlertCircle, FiAlertTriangle, FiInfo, FiX } from "react-icons/fi";
 
 const toastVariants = {
-  initial: { opacity: 0, y: 15, scale: 0.95 },
+  initial: { opacity: 0, y: 12 },
   animate: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 350, damping: 25 },
+    transition: { duration: 0.25, ease: "easeOut" },
   },
   exit: {
     opacity: 0,
-    scale: 0.9,
-    y: -10,
-    transition: { duration: 0.2 },
+    y: 8,
+    transition: { duration: 0.2, ease: "easeIn" },
   },
 };
 
-export const ToastItem = ({ id, message, type, onClose }) => {
+export const ToastItem = ({ message, type, onClose }) => {
   const icons = {
-    success: <FiCheckCircle className="text-highlight dark:text-sage-soft" size={18} />,
-    error: <FiAlertCircle className="text-primary dark:text-blush" size={18} />,
-    warning: <FiAlertTriangle className="text-ink dark:text-sand" size={18} />,
-    info: <FiInfo className="text-primary" size={18} />,
-  };
-
-  const borders = {
-    success: "border-highlight/25 bg-sage-soft/95 dark:bg-dark-surface/95",
-    error: "border-primary/25 bg-blush/95 dark:bg-dark-surface/95",
-    warning: "border-ink/20 bg-sand/95 dark:bg-dark-surface/95",
-    info: "border-primary/20 bg-bg-warm/95 dark:bg-dark-surface/95",
+    success: <FiCheckCircle className="text-blush" size={18} />,
+    error: <FiAlertCircle className="text-[#f27a8b]" size={18} />,
+    warning: <FiAlertTriangle className="text-oat" size={18} />,
+    info: <FiInfo className="text-blush-soft" size={18} />,
   };
 
   return (
@@ -42,18 +33,17 @@ export const ToastItem = ({ id, message, type, onClose }) => {
       initial="initial"
       animate="animate"
       exit="exit"
+      role="status"
       className={cn(
-        "flex items-start gap-3 rounded-2xl border p-4 shadow-md max-w-sm w-full backdrop-blur-md dark:border-dark-border",
-        borders[type],
+        "flex items-center gap-3 rounded-full bg-walnut text-ivory border border-oat/25 px-5 py-2.5 shadow-xl max-w-md w-max max-w-[calc(100vw-2rem)]",
       )}
     >
-      <div className="mt-0.5 shrink-0">{icons[type]}</div>
-      <div className="flex-1 text-sm font-medium text-light-text-main text-left leading-tight">
-        {message}
-      </div>
+      <div className="shrink-0">{icons[type] || icons.info}</div>
+      <div className="text-sm font-medium text-ivory text-left leading-snug">{message}</div>
       <button
+        type="button"
         onClick={onClose}
-        className="text-light-text-muted hover:text-light-text-main rounded-full min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-black/5 dark:hover:bg-[#fbf6ee]/5 cursor-pointer transition-colors -mr-2 -my-2"
+        className="text-oat/80 hover:text-ivory rounded-full min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-ivory/10 cursor-pointer transition-colors -my-2 -mr-2"
         aria-label="Close alert"
       >
         <FiX size={16} />
@@ -66,10 +56,10 @@ export const ToastContainer = () => {
   const { toasts, removeToast } = useNotification();
 
   return (
-    <div className="fixed bottom-6 right-6 z-55 flex flex-col gap-3 w-full max-w-sm pointer-events-none">
+    <div className="fixed bottom-[90px] left-1/2 -translate-x-1/2 z-55 flex flex-col items-center gap-2.5 pointer-events-none px-4">
       <AnimatePresence>
         {toasts.map((toast) => (
-          <div key={toast.id} className="pointer-events-auto w-full">
+          <div key={toast.id} className="pointer-events-auto">
             <ToastItem
               id={toast.id}
               message={toast.message}

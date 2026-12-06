@@ -12,7 +12,7 @@ export const Breadcrumb = ({ items = [], className }) => {
         <li className="inline-flex items-center">
           <Link
             to="/"
-            className="inline-flex items-center text-light-text-muted hover:text-primary transition-colors text-xs font-semibold uppercase tracking-wider"
+            className="inline-flex items-center text-light-text-muted hover:text-cherry dark:hover:text-[#f27a8b] transition-colors text-xs font-bold uppercase tracking-wider"
           >
             Home
           </Link>
@@ -26,7 +26,7 @@ export const Breadcrumb = ({ items = [], className }) => {
               <FiChevronRight className="text-light-text-muted/60 mx-1 md:mx-2" size={12} />
               {isLast ? (
                 <span
-                  className="text-xs font-semibold uppercase tracking-wider text-light-text-main"
+                  className="text-xs font-bold uppercase tracking-wider text-light-text-main"
                   aria-current="page"
                 >
                   {item.label}
@@ -34,7 +34,7 @@ export const Breadcrumb = ({ items = [], className }) => {
               ) : (
                 <Link
                   to={item.path}
-                  className="text-xs font-semibold uppercase tracking-wider text-light-text-muted hover:text-primary transition-colors"
+                  className="text-xs font-bold uppercase tracking-wider text-light-text-muted hover:text-cherry dark:hover:text-[#f27a8b] transition-colors"
                 >
                   {item.label}
                 </Link>

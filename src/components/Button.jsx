@@ -10,7 +10,7 @@ export const Button = React.forwardRef(
       children,
       onClick,
       type = "button",
-      variant = "primary", // primary, secondary, outline, ghost, text
+      variant = "primary", // primary, outline, soft, secondary, ghost, text
       size = "md", // sm, md, lg
       className,
       disabled = false,
@@ -23,27 +23,25 @@ export const Button = React.forwardRef(
     ref,
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium rounded-full transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
+      "inline-flex items-center justify-center font-bold rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
 
     const variants = {
-      // Primary is terracotta
-      primary: "bg-primary text-white hover:bg-primary-hover",
-      // Secondary is sage green
-      secondary: "bg-highlight text-white hover:bg-highlight-hover",
-      // Outline style
+      primary:
+        "bg-cherry text-ivory border-2 border-cherry hover:bg-cherry-deep hover:border-cherry-deep hover:-translate-y-0.5 shadow-xs",
       outline:
-        "border-[1.5px] border-light-text-main bg-transparent text-light-text-main hover:bg-bg-soft/20 dark:hover:bg-dark-surface-hover/20",
-      // Ghost transparent style
+        "border-2 border-walnut dark:border-dark-border bg-transparent text-light-text-main hover:bg-walnut hover:text-ivory dark:hover:bg-ivory dark:hover:text-walnut",
+      soft: "bg-blush text-walnut border-2 border-blush hover:bg-blush-soft hover:border-blush-soft dark:bg-[#5c2b33] dark:text-dark-text-main dark:border-[#5c2b33]",
+      secondary:
+        "bg-walnut text-ivory border-2 border-walnut hover:bg-cherry-deep hover:border-cherry-deep hover:-translate-y-0.5",
       ghost:
-        "bg-transparent text-light-text-main hover:bg-bg-soft/40 dark:hover:bg-dark-surface-hover/40",
-      // Link / Text style
-      text: "bg-transparent text-primary hover:text-primary-hover underline p-0 rounded-none font-normal",
+        "bg-transparent border-2 border-transparent text-light-text-main hover:bg-cream dark:hover:bg-dark-surface-hover",
+      text: "bg-transparent text-cherry dark:text-[#f27a8b] hover:underline p-0 rounded-none font-semibold",
     };
 
     const sizes = {
-      sm: "px-4 min-h-11 py-2 text-xs",
-      md: "px-6 min-h-11 py-2.5 text-sm",
-      lg: "px-8 min-h-12 py-3.5 text-base",
+      sm: "px-5 min-h-11 py-2 text-sm",
+      md: "px-[30px] py-[14px] min-h-11 text-[17px] leading-none",
+      lg: "px-8 py-4 min-h-12 text-[17px] leading-none",
     };
 
     return (
@@ -57,7 +55,7 @@ export const Button = React.forwardRef(
         whileTap={disabled || loading ? undefined : "whileTap"}
         className={cn(
           baseStyles,
-          variants[variant],
+          variants[variant] || variants.primary,
           variant !== "text" && sizes[size],
           fullWidth && "w-full",
           className,

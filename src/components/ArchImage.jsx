@@ -24,7 +24,7 @@ export const ArchImage = ({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden rounded-t-[999px] rounded-b-3xl bg-blush knit dark:bg-dark-surface",
+        "relative w-full overflow-hidden rounded-t-[999px] rounded-b-[28px] bg-oat knit dark:bg-dark-surface",
         aspectClass,
         className,
       )}
@@ -38,14 +38,11 @@ export const ArchImage = ({
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           onError={() => setHasError(true)}
-          className={cn(
-            "h-full w-full object-cover object-center transition-transform duration-500 ease-out",
-            imgClassName,
-          )}
+          className={cn("h-full w-full object-cover object-center", imgClassName)}
         />
       ) : (
         <div
-          className="h-full w-full grid place-items-center bg-blush knit dark:bg-dark-surface text-4xl md:text-5xl font-serif text-ink/75 dark:text-blush select-none"
+          className="h-full w-full grid place-items-center bg-oat knit dark:bg-dark-surface text-4xl md:text-5xl font-serif font-bold text-walnut dark:text-dark-text-main select-none"
           aria-label={alt || `${label || "Category"} placeholder`}
         >
           {initial}
