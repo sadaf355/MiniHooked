@@ -433,7 +433,7 @@ export const AdminAddProductPage = () => {
               <select
                 value={shippingClass}
                 onChange={(e) => setShippingClass(e.target.value)}
-                className="w-full min-h-11 text-xs bg-bg-warm dark:bg-dark-bg text-light-text-main border border-light-border dark:border-dark-border rounded-xl py-2.5 px-3 focus:outline-none"
+                className="w-full min-h-11 text-base md:text-xs bg-bg-warm dark:bg-dark-bg text-light-text-main border border-light-border dark:border-dark-border rounded-xl py-2.5 px-3 focus:outline-none"
               >
                 <option value="standard">Standard Cozy Mailer</option>
                 <option value="custom-box">Heavy Boxed Delivery</option>
@@ -670,7 +670,7 @@ export const AdminAddProductPage = () => {
               <select
                 value={publishStatus}
                 onChange={(e) => setPublishStatus(e.target.value)}
-                className="w-full min-h-11 text-xs bg-bg-warm dark:bg-dark-bg text-light-text-main border border-light-border dark:border-dark-border rounded-xl py-2.5 px-3 focus:outline-none"
+                className="w-full min-h-11 text-base md:text-xs bg-bg-warm dark:bg-dark-bg text-light-text-main border border-light-border dark:border-dark-border rounded-xl py-2.5 px-3 focus:outline-none"
               >
                 <option value="ACTIVE">Published</option>
                 <option value="DRAFT">Draft</option>

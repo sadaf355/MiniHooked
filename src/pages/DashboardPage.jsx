@@ -203,7 +203,7 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
               autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 text-base sm:text-sm focus:border-cherry focus:outline-none"
+              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 text-base md:text-sm focus:border-cherry focus:outline-none"
               required
             />
           </label>
@@ -214,7 +214,7 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
               autoComplete="email"
               value={user?.email || ""}
               disabled
-              className="block w-full min-h-11 border-2 border-walnut/15 dark:border-dark-border bg-oat/40 dark:bg-dark-bg/50 rounded-[14px] px-4 py-2.5 mt-1 text-base sm:text-sm"
+              className="block w-full min-h-11 border-2 border-walnut/15 dark:border-dark-border bg-oat/40 dark:bg-dark-bg/50 rounded-[14px] px-4 py-2.5 mt-1 text-base md:text-sm"
             />
           </label>
           <label className="block text-sm font-semibold">
@@ -225,7 +225,7 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 text-base sm:text-sm focus:border-cherry focus:outline-none"
+              className="block w-full min-h-11 border-2 border-walnut/20 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[14px] px-4 py-2.5 mt-1 text-base md:text-sm focus:border-cherry focus:outline-none"
             />
           </label>
           <button className="w-full sm:w-auto rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-7 min-h-11 text-sm font-bold cursor-pointer">

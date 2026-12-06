@@ -94,7 +94,7 @@ export const Navbar = () => {
                     key={link.path}
                     to={link.path}
                     className={cn(
-                      "min-h-11 inline-flex items-center px-1 whitespace-nowrap text-[15px] xl:text-[16px] font-semibold text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-colors relative",
+                      "min-h-11 min-w-11 inline-flex items-center justify-center px-1.5 whitespace-nowrap text-[15px] xl:text-[16px] font-semibold text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-colors relative",
                       isActive && "text-cherry dark:text-[#f27a8b] font-bold",
                     )}
                   >
