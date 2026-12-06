@@ -4,6 +4,7 @@ import { useAuth, useOrders, useWishlist, useNotification } from "../hooks";
 import { formatPrice, formatDate } from "../utils/formatters";
 import { useSettings } from "../hooks";
 import { OrderService } from "../services";
+import { PageBanner } from "../components";
 const toWhatsAppNumber = (value) => {
   const digits = String(value || "").replace(/\D/g, "");
   return digits.length === 10 ? `91${digits}` : digits;
@@ -32,14 +33,14 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
   };
   const tabs = ["dashboard", "orders", "wishlist", "profile"];
   return (
-    <main className="max-w-6xl mx-auto w-full px-5 md:px-8 py-10 space-y-7">
-      <header>
-        <p className="text-xs uppercase tracking-widest text-primary">My account</p>
-        <h1 className="text-3xl font-serif font-normal mt-2">Hello, {user?.name || "there"}</h1>
-        <p className="text-sm text-light-text-muted mt-1">
-          Your orders, saved items and account details.
-        </p>
-      </header>
+    <main className="max-w-6xl mx-auto w-full px-5 md:px-8 py-8 md:py-10 space-y-7">
+      <PageBanner
+        breadcrumbs={[{ label: "My account", path: "/customer/dashboard" }]}
+        eyebrow="My account"
+        title="Hello,"
+        accent={user?.name || "there"}
+        subtitle="Your orders, saved items and account details."
+      />
       <nav className="flex flex-wrap gap-2 border-b border-light-border dark:border-dark-border pb-4">
         {tabs.map((t) => (
           <button

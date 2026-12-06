@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Link } from "react-router-dom";
 import { useCart, useWishlist, useNotification, useSettings } from "../hooks";
-import { Button } from "../components";
+import { Button, EmptyState, PageBanner } from "../components";
 import { FiTrash2, FiShoppingCart, FiArrowRight, FiCheck } from "react-icons/fi";
 import { formatPrice } from "../utils/formatters";
 import { cn } from "../utils/cn";
@@ -61,36 +61,26 @@ export const CartPage = () => {
   const finalTotal = discountedSubtotal + finalShipping + Number(tax ?? 0);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-10 text-left space-y-8">
-      {/* Header */}
-      <div className="border-b border-light-border pb-4 dark:border-dark-border">
-        <div className="text-xs font-semibold text-light-text-muted flex items-center gap-1.5 mb-2">
-          <Link to="/" className="min-h-11 inline-flex items-center hover:text-primary transition-colors">
-            Home
-          </Link>
-          <span>&gt;</span>
-          <span className="text-light-text-main font-bold">Cart</span>
-        </div>
-        <h1 className="text-3xl font-serif font-normal text-light-text-main flex items-center gap-1.5">
-          My Cart
-        </h1>
-      </div>
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-8 md:py-12 text-left space-y-8">
+      <PageBanner
+        breadcrumbs={[{ label: "Cart", path: "/cart" }]}
+        eyebrow="Review bag"
+        title="My"
+        accent="cart"
+        subtitle={`${cartItems.reduce((acc, item) => acc + item.quantity, 0)} ${cartItems.reduce((acc, item) => acc + item.quantity, 0) === 1 ? "item" : "items"}`}
+      />
 
       {cartItems.length === 0 ? (
-        <div className="text-center py-20 bg-bg-soft/40 dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-3xl p-6 shadow-xs max-w-lg mx-auto space-y-4">
-          <span className="text-5xl block select-none">🛒</span>
-          <h3 className="text-lg font-serif font-normal text-light-text-main">
-            Your Cart is Empty
-          </h3>
-          <p className="text-xs text-light-text-muted">
-            Looks like you haven't added any crochet loop items yet.
-          </p>
-          <Link to="/shop" className="inline-block mt-4">
-            <button className="bg-primary hover:bg-primary-hover text-[#fbf6ee] px-6 min-h-11 rounded-full text-xs font-bold uppercase cursor-pointer">
-              Browse Shop
-            </button>
-          </Link>
-        </div>
+        <EmptyState
+          icon={<FiShoppingCart size={42} />}
+          title="Your Cart is Empty"
+          description="Add handmade pieces from the shop to get started."
+          action={
+            <Link to="/shop" className="inline-block">
+              <Button variant="primary">Browse shop</Button>
+            </Link>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT COLUMN: PRODUCTS TABLE & THRESHOLD & FOOTER BADGES */}

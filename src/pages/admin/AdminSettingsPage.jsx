@@ -287,23 +287,34 @@ export const AdminSettingsPage = () => {
                   }
                 />
               </div>
-              <div className="flex items-center gap-3">
-                {slide.image && (
-                  <img
-                    src={slide.image}
-                    alt=""
-                    className="w-16 h-16 rounded-xl object-cover border"
-                  />
-                )}
-                <label className="text-[10px] font-bold uppercase text-primary hover:underline cursor-pointer">
-                  {slide.image ? "Change Image" : "Upload Image"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => addHeroSlideImage(idx, e.target.files)}
-                  />
-                </label>
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <div className="w-20 aspect-[4/5] rounded-t-[999px] rounded-b-xl overflow-hidden bg-blush knit border border-light-border dark:border-dark-border shrink-0 flex items-center justify-center">
+                  {slide.image ? (
+                    <img
+                      src={slide.image}
+                      alt={slide.title || "Hero preview"}
+                      className="w-full h-full object-cover object-center"
+                    />
+                  ) : (
+                    <span className="font-serif text-lg text-ink/60">
+                      {(slide.title || "H").slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <label className="min-h-11 inline-flex items-center text-xs font-bold uppercase text-primary hover:underline cursor-pointer">
+                    {slide.image ? "Change Image" : "Upload Image"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => addHeroSlideImage(idx, e.target.files)}
+                    />
+                  </label>
+                  <p className="text-[11px] text-light-text-muted">
+                    Best size: portrait 1000 × 1250 px (4:5)
+                  </p>
+                </div>
               </div>
             </div>
           ))}

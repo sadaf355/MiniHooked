@@ -1,24 +1,25 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useParams, Link } from "react-router-dom";
-import { useProducts, useNotification, useCart, useWishlist } from "../hooks";
-import { Badge, Button, ProductCard } from "../components";
-import { FiHeart, FiSearch, FiShoppingCart, FiSliders, FiX, FiCheck } from "react-icons/fi";
-import { formatPrice } from "../utils/formatters";
+import { useProducts } from "../hooks";
+import {
+  Button,
+  ProductCard,
+  PageBanner,
+  EmptyState,
+  ProductGridSkeleton,
+} from "../components";
+import { FiSliders } from "react-icons/fi";
 import { cn } from "../utils/cn";
 
 export const CategoryPage = () => {
   usePageTitle("Category");
   const { id } = useParams();
-  const { products, categories, getCategoryById } = useProducts();
-  const { addToCart } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
-  const { showSuccess } = useNotification();
+  const { products, categories, loading } = useProducts();
 
   const category = categories.find((c) => c.slug === id || c.id === id);
 
   // Filter States
-  const [selectedCategorySlug, setSelectedCategorySlug] = useState(id);
   const [priceRange, setPriceRange] = useState(120);
   const [selectedSizes, setSelectedSizes] = useState([]);
   const [selectedAvailability, setSelectedAvailability] = useState([]);
@@ -27,7 +28,6 @@ export const CategoryPage = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setSelectedCategorySlug(id);
   }, [id]);
 
   const categoryProducts = useMemo(() => {
@@ -37,8 +37,9 @@ export const CategoryPage = () => {
 
   // Filter Products
   const filteredProducts = useMemo(() => {
+    const maxInr = priceRange * 25;
     return categoryProducts.filter((p) => {
-      const matchesPrice = p.price <= priceRange;
+      const matchesPrice = p.price <= maxInr;
 
       const matchesSize =
         selectedSizes.length === 0 ||
@@ -63,7 +64,7 @@ export const CategoryPage = () => {
     const arr = [...filteredProducts];
     if (sortBy === "price-low") return arr.sort((a, b) => a.price - b.price);
     if (sortBy === "price-high") return arr.sort((a, b) => b.price - a.price);
-    if (sortBy === "best-selling") return arr.sort((a, b) => b.rating - a.rating);
+    if (sortBy === "best-selling") return arr.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     return arr.sort((a, b) => b.id.localeCompare(a.id)); // default newest
   }, [filteredProducts, sortBy]);
 
@@ -78,27 +79,30 @@ export const CategoryPage = () => {
     return counts;
   }, [categories, products]);
 
-  if (!category) {
+  if (loading && !category) {
     return (
-      <div className="w-full max-w-7xl mx-auto px-6 py-20 text-center">
-        <p className="text-sm text-light-text-muted italic">Category not found.</p>
-        <Link
-          to="/categories"
-          className="mt-4 inline-block text-xs font-bold uppercase text-primary"
-        >
-          Back to Categories
-        </Link>
+      <div className="w-full max-w-7xl mx-auto px-6 md:px-10 py-10 space-y-8">
+        <div className="h-44 rounded-[2rem] bg-bg-soft dark:bg-dark-surface animate-pulse" />
+        <ProductGridSkeleton count={6} colsClass="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />
       </div>
     );
   }
 
-  // Handler for cart addition
-  const handleAddToCart = async (e, product) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const ok = await addToCart(product, 1);
-    if (ok) showSuccess(`Added "${product.name}" to cart.`);
-  };
+  if (!category) {
+    return (
+      <div className="w-full max-w-7xl mx-auto px-6 py-20 text-center">
+        <EmptyState
+          title="Category not found"
+          description="We could not find this collection."
+          action={
+            <Link to="/categories" className="inline-block">
+              <Button variant="primary">Back to collections</Button>
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
 
   const handleSizeToggle = (sz) => {
     setSelectedSizes((prev) => (prev.includes(sz) ? prev.filter((s) => s !== sz) : [...prev, sz]));
@@ -124,19 +128,18 @@ export const CategoryPage = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-10 text-left bg-bg-warm/15">
-      {/* Breadcrumbs */}
-      <div className="text-xs font-semibold text-light-text-muted flex items-center gap-1.5 mb-8">
-        <Link to="/" className="min-h-11 inline-flex items-center hover:text-primary transition-colors">
-          Home
-        </Link>
-        <span>&gt;</span>
-        <Link to="/categories" className="min-h-11 inline-flex items-center hover:text-primary transition-colors">
-          Collections
-        </Link>
-        <span>&gt;</span>
-        <span className="text-light-text-main font-bold">{category.name}</span>
-      </div>
+    <div className="w-full max-w-7xl mx-auto px-6 md:px-10 py-8 md:py-12 text-left space-y-8">
+      <PageBanner
+        breadcrumbs={[
+          { label: "Collections", path: "/categories" },
+          { label: category.name, path: `/category/${category.slug}` },
+        ]}
+        eyebrow={`${categoryProducts.length} ${categoryProducts.length === 1 ? "piece" : "pieces"}`}
+        title={category.name}
+        subtitle={category.description || ""}
+        categoryImage={category.image || undefined}
+        categoryName={category.image ? category.name : undefined}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: FILTERS PANEL */}
@@ -313,53 +316,12 @@ export const CategoryPage = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: LANDSCAPE HEADER & PRODUCTS GRID */}
+        {/* RIGHT COLUMN: CONTROLS & PRODUCTS GRID */}
         <div className="lg:col-span-9 space-y-8">
-          {/* Landscape Category Header */}
-          <div className="relative rounded-[2.5rem] overflow-hidden border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface shadow-xs flex flex-col md:flex-row items-stretch min-h-[14rem]">
-            {/* Left text */}
-            <div className="p-8 md:p-10 flex-1 flex flex-col justify-center text-left space-y-4">
-              <h1 className="text-3xl font-serif font-semibold text-light-text-main flex items-center gap-1.5 leading-none">
-                {category.name}
-              </h1>
-              <p className="text-sm text-light-text-muted leading-relaxed font-normal">
-                {category.description || "Handmade pieces crafted in small batches with soft yarn."}
-              </p>
-
-              {/* Badges row */}
-              <div className="flex flex-wrap gap-2.5 pt-3">
-                <span className="bg-bg-soft dark:bg-dark-bg text-primary border border-primary/20 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
-                  100% Handmade
-                </span>
-                <span className="bg-sage-soft dark:bg-dark-bg text-highlight dark:text-sage-soft border border-highlight/20 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
-                  Soft Cotton Yarn
-                </span>
-              </div>
-            </div>
-
-            {/* Right background crop image */}
-            <div className="w-full md:w-2/5 min-h-[12rem] md:min-h-auto relative bg-blush knit dark:bg-dark-surface-hover border-t md:border-t-0 md:border-l border-light-border dark:border-dark-border">
-              {category.image ? (
-                <img
-                  src={category.image}
-                  alt={category.name}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              ) : (
-                <div className="absolute inset-0 grid place-items-center font-serif text-4xl text-ink/60">
-                  {category.name.slice(0, 1).toUpperCase()}
-                </div>
-              )}
-              <span className="absolute bottom-4 right-4 bg-primary text-[#fbf6ee] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
-                {categoryProducts.length} Products
-              </span>
-            </div>
-          </div>
-
           {/* Filtering Summary control line */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-border pb-4 dark:border-dark-border">
             <span className="text-xs text-light-text-muted font-bold uppercase tracking-wider">
-              Showing 1–{sortedProducts.length} of {categoryProducts.length} products
+              Showing {sortedProducts.length} of {categoryProducts.length} pieces
             </span>
 
             <div className="flex items-center gap-3">
@@ -380,95 +342,24 @@ export const CategoryPage = () => {
             </div>
           </div>
 
-          {/* Products Grid Table */}
-          {sortedProducts.length === 0 ? (
-            <div className="p-12 text-center border border-light-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl shadow-xs">
-              <p className="text-sm text-light-text-muted italic">
-                No items matching these filters.
-              </p>
-            </div>
+          {/* Products Grid */}
+          {loading ? (
+            <ProductGridSkeleton count={6} colsClass="grid-cols-1 sm:grid-cols-2 md:grid-cols-3" />
+          ) : sortedProducts.length === 0 ? (
+            <EmptyState
+              title="No matching pieces"
+              description="Try clearing your filters to view everything in this collection."
+              action={
+                <Button variant="outline" onClick={handleClearAll}>
+                  Clear all filters
+                </Button>
+              }
+            />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {sortedProducts.map((p) => {
-                const liked = isInWishlist(p.id);
-
-                return (
-                  <div
-                    key={p.id}
-                    onClick={() => navigate(`/product/${p.id}`)}
-                    className="group border border-light-border dark:border-dark-border rounded-[2rem] overflow-hidden bg-bg-soft/40 dark:bg-dark-surface hover:shadow-sm transition-all flex flex-col text-left cursor-pointer"
-                  >
-                    {/* Thumbnail */}
-                    <div className="relative aspect-square w-full overflow-hidden bg-blush knit dark:bg-dark-surface-hover border-b border-light-border/40 dark:border-dark-border">
-                      {p.image || p.images?.[0] ? (
-                        <img
-                          src={p.image || p.images?.[0]}
-                          alt={p.name}
-                          className="w-full h-full object-cover transition-transform group-hover:scale-103 duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full grid place-items-center font-serif text-4xl text-ink/60">
-                          {(p.name || "M").slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
-
-                      {/* Wishlist triggers */}
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          toggleWishlist(p);
-                        }}
-                        aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-                        className="absolute top-2.5 right-2.5 min-w-11 min-h-11 inline-flex items-center justify-center bg-bg-warm/95 dark:bg-dark-bg/90 rounded-full shadow-xs hover:scale-105 transition-transform cursor-pointer border border-light-border text-primary"
-                      >
-                        <FiHeart className={cn("w-4 h-4", liked && "fill-current")} />
-                      </button>
-
-                      {p.isFeatured && (
-                        <span className="absolute top-3.5 left-3.5 bg-primary text-[#fbf6ee] text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                          Bestseller
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Card Content details */}
-                    <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="text-[10px] text-primary uppercase font-bold tracking-widest">
-                          {category.name}
-                        </span>
-                        <h4 className="font-serif font-semibold text-sm text-light-text-main group-hover:text-primary transition-colors line-clamp-1 mt-0.5">
-                          {p.name}
-                        </h4>
-
-                        {/* Rating stars */}
-                        <div className="flex items-center gap-1 text-xs font-bold text-primary mt-1">
-                          <span className="text-xs">★</span>
-                          <span>{p.rating || "4.8"}</span>
-                          <span className="text-[11px] text-light-text-muted font-normal">
-                            ({p.reviewCount || 0} reviews)
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="pt-3 border-t border-light-border/40 dark:border-dark-border flex items-center justify-between">
-                        <span className="text-base font-serif font-semibold text-light-text-main">
-                          {formatPrice(p.price)}
-                        </span>
-
-                        <button
-                          onClick={(e) => handleAddToCart(e, p)}
-                          aria-label={`Add ${p.name} to cart`}
-                          className="min-w-11 min-h-11 inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-[#fbf6ee] rounded-full shadow-xs hover:scale-105 transition-transform cursor-pointer"
-                        >
-                          <FiShoppingCart size={15} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+              {sortedProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
             </div>
           )}
         </div>

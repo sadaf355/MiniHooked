@@ -1,264 +1,145 @@
-import React, { useState, useEffect } from "react";
-import { usePageTitle } from "../hooks/usePageTitle";
+import React, { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useProducts } from "../hooks";
-import { Button, EmptyState } from "../components";
-import { FiArrowRight } from "react-icons/fi";
+import { motion } from "framer-motion";
+import { useProducts, useSettings } from "../hooks";
+import { usePageTitle } from "../hooks/usePageTitle";
+import {
+  Button,
+  EmptyState,
+  PageBanner,
+  CategoryTile,
+  StitchDivider,
+  CategoryGridSkeleton,
+} from "../components";
+import { fadeUpInView } from "../animations";
 
-const CATEGORY_MAP = {
-  plushies: {
-    icon: "🧸",
-    desc: "Cuddly companions made to bring joy.",
-  },
-  flowers: {
-    icon: "🌸",
-    desc: "Everlasting blooms that never fade.",
-  },
-  bouquets: {
-    icon: "💐",
-    desc: "Handcrafted bouquets for every occasion.",
-  },
-  keychains: {
-    icon: "🔑",
-    desc: "Cute little charms to carry everywhere.",
-  },
-  bags: {
-    icon: "👜",
-    desc: "Stylish, functional and uniquely handmade.",
-  },
-  "custom-orders": {
-    icon: "💖",
-    desc: "Your ideas, our hands, beautifully crafted.",
-  },
-};
+const TILE_TONES = ["bg-blush", "bg-sage-soft", "bg-lavender", "bg-sand"];
 
 export const CategoriesPage = () => {
   usePageTitle("Categories");
-  const { categories } = useProducts();
+  const { products, categories, loading } = useProducts();
+  const { settings } = useSettings();
+
+  const highlights = settings?.highlights || [];
+  const tagline = settings?.tagline || "";
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  const finalCategories = categories;
+  const categoryCounts = useMemo(() => {
+    const counts = {};
+    categories.forEach((cat) => {
+      counts[cat.id] = products.filter(
+        (p) => p.categorySlug === cat.slug || p.category === cat.name,
+      ).length;
+    });
+    return counts;
+  }, [categories, products]);
 
   return (
     <div className="flex flex-col w-full bg-bg-warm dark:bg-dark-bg text-left">
-      {/* 1. TOP LANDSCAPE HERO BANNER WITH COLLAGE IMAGE */}
-      <section className="relative w-full overflow-hidden py-16 bg-bg-soft border-b border-light-border/40">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 space-y-4">
-            <h1 className="text-3xl md:text-5xl font-serif font-semibold text-light-text-main flex items-center gap-2">
-              Shop by Category <span className="text-primary text-2xl">❤️</span>
-            </h1>
-            <div className="h-0.5 w-16 bg-primary/30" />
-            <p className="text-sm md:text-base text-light-text-muted leading-relaxed font-normal">
-              Explore our handmade crochet creations, each made with love, care and the finest
-              yarns.
-            </p>
-          </div>
+      <div className="max-w-7xl mx-auto w-full px-6 md:px-10 pt-8 md:pt-12">
+        <PageBanner
+          breadcrumbs={[{ label: "Collections", path: "/categories" }]}
+          eyebrow="Browse collections"
+          title="Shop by"
+          accent="category"
+          subtitle={tagline}
+        />
+      </div>
 
-          <div className="lg:col-span-7 flex justify-center">
-            <div className="relative w-full aspect-[21/9] overflow-hidden rounded-[2rem] border border-light-border dark:border-dark-border shadow-xs bg-bg-soft/10">
-              <div
-                className="w-full h-full grid place-items-center bg-blush knit dark:bg-dark-surface text-6xl"
-                aria-label="Category artwork placeholder"
-              >
-                🧶
-              </div>
-              <div className="absolute bottom-4 right-4 bg-bg-warm/95 dark:bg-dark-surface/95 text-[10px] font-bold px-3 py-1 text-light-text-main rounded-md border border-light-border dark:border-dark-border shadow-xs select-none">
-                Made with love ♡
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. CATEGORIES GRID OR EMPTY STATE */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 py-16 w-full">
-        {finalCategories.length === 0 ? (
+      {/* CATEGORIES GRID */}
+      <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-24 w-full">
+        {loading ? (
+          <CategoryGridSkeleton count={6} />
+        ) : categories.length === 0 ? (
           <EmptyState
             title="Collections coming soon"
-            description="We are adding handmade categories shortly. Meanwhile, browse our shop or request a custom piece."
+            description="No categories added yet. Browse all products or submit a custom request."
             action={
-              <Link to="/custom-order">
-                <Button variant="primary">Request a Custom Piece</Button>
+              <Link to="/custom-order" className="inline-block">
+                <Button variant="primary">Request a custom piece</Button>
               </Link>
             }
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-            {finalCategories.map((cat) => {
-              const mapped = CATEGORY_MAP[cat.slug] || {
-                icon: "✨",
-                desc: cat.description || "Uniquely designed",
-              };
-              const pathId = cat.slug || cat.id;
-              const linkPath =
-                cat.slug === "custom-orders" ? "/custom-order" : `/category/${pathId}`;
-
-              return (
-                <div
-                  key={cat.id}
-                  className="group relative bg-bg-soft/40 dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-[2rem] overflow-hidden shadow-xs hover:shadow-sm transition-all flex flex-col"
-                >
-                  {/* Collage Image crop */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-blush knit dark:bg-dark-surface-hover">
-                    {cat.image ? (
-                      <img
-                        src={cat.image}
-                        alt={cat.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
-                      />
-                    ) : (
-                      <div className="w-full h-full grid place-items-center text-4xl font-serif text-ink/60">
-                        {cat.name.slice(0, 1).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Content block with circular icon label */}
-                  <div className="p-6 flex-1 flex flex-col justify-between relative">
-                    <div className="absolute -top-6 left-6 w-12 h-12 bg-bg-warm dark:bg-dark-bg rounded-full flex items-center justify-center text-lg shadow-sm border border-light-border dark:border-dark-border select-none">
-                      {mapped.icon}
-                    </div>
-
-                    <div className="pt-6">
-                      <h3 className="text-lg font-serif font-semibold text-light-text-main group-hover:text-primary transition-colors">
-                        {cat.name}
-                      </h3>
-                      <p className="text-xs text-light-text-muted leading-relaxed mt-2 font-normal">
-                        {mapped.desc}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between pt-4 border-t border-light-border/40 dark:border-dark-border/40">
-                      <Link
-                        to={linkPath}
-                        className="min-h-11 inline-flex items-center text-xs font-bold uppercase tracking-widest text-light-text-muted group-hover:text-primary transition-colors gap-1"
-                      >
-                        Shop Now
-                      </Link>
-                      <Link
-                        to={linkPath}
-                        aria-label={`Browse ${cat.name}`}
-                        className="min-w-11 min-h-11 rounded-full bg-blush/60 dark:bg-dark-bg group-hover:bg-primary text-primary group-hover:text-[#fbf6ee] flex items-center justify-center transition-all"
-                      >
-                        <FiArrowRight size={15} />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <motion.div
+            {...fadeUpInView}
+            className="flex flex-wrap justify-center gap-6 md:gap-8"
+          >
+            {categories.map((cat) => (
+              <CategoryTile
+                key={cat.id}
+                category={cat}
+                count={categoryCounts[cat.id]}
+                className="w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1.334rem)] lg:w-[calc(25%-1.5rem)]"
+              />
+            ))}
+          </motion.div>
         )}
       </section>
 
-      {/* 3. VALUES ROW BANNER */}
-      <section className="bg-bg-soft border-y border-light-border/40 py-12 w-full dark:border-dark-border dark:bg-dark-surface/10 text-center">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 text-center justify-center">
-            {[
-              {
-                icon: "🧸",
-                title: "100% Handmade",
-                desc: "Every piece is carefully crafted by hand with love.",
-              },
-              {
-                icon: "🧶",
-                title: "Premium Materials",
-                desc: "We use the softest yarns and highest quality.",
-              },
-              {
-                icon: "❤️",
-                title: "Made with Love",
-                desc: "Thoughtful making for meaningful gifting.",
-              },
-              {
-                icon: "🎁",
-                title: "Perfect for Gifting",
-                desc: "Beautifully packaged and ready to delight.",
-              },
-              {
-                icon: "🚚",
-                title: "Fast & Safe Shipping",
-                desc: "Worldwide shipping with care and tracking.",
-              },
-            ].map((item, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-2 leading-relaxed">
-                <span className="text-3xl mb-1">{item.icon}</span>
-                <h4 className="font-serif font-semibold text-xs md:text-sm text-light-text-main">
-                  {item.title}
-                </h4>
-                <p className="text-[10px] md:text-xs text-light-text-muted leading-relaxed max-w-[12rem] font-normal">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. CUSTOM ORDER BOARD BANNER */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 py-16 w-full">
-        <div className="relative rounded-[3rem] border border-light-border dark:border-dark-border overflow-hidden bg-bg-soft/40 dark:bg-dark-surface shadow-xs flex flex-col lg:flex-row items-stretch">
-          <div className="w-full lg:w-2/5 min-h-[14rem] lg:min-h-auto relative">
-            <div className="absolute inset-0 grid place-items-center bg-blush knit dark:bg-dark-surface-hover text-6xl">
-              🧶
-            </div>
-          </div>
-
-          <div className="p-8 md:p-12 flex-1 flex flex-col justify-center space-y-6">
-            <span className="text-[9px] uppercase tracking-[0.25em] font-bold text-primary">
-              Can't find what you're looking for?
-            </span>
-            <h2 className="text-2xl md:text-4xl font-serif font-semibold text-light-text-main leading-snug">
-              Let's create something <br /> just for you. <span>✨</span>
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-light-border/40 dark:border-dark-border/40">
-              <div>
-                <span className="text-lg mb-1 block">✏️</span>
-                <h4 className="font-serif font-semibold text-xs text-light-text-main">
-                  1. Share Your Idea
-                </h4>
-                <p className="text-[10px] text-light-text-muted leading-relaxed mt-1">
-                  Tell us what you have in mind.
-                </p>
-              </div>
-              <div>
-                <span className="text-lg mb-1 block">🧶</span>
-                <h4 className="font-serif font-semibold text-xs text-light-text-main">
-                  2. We Craft It
-                </h4>
-                <p className="text-[10px] text-light-text-muted leading-relaxed mt-1">
-                  Our hands bring your idea to life.
-                </p>
-              </div>
-              <div>
-                <span className="text-lg mb-1 block">🎁</span>
-                <h4 className="font-serif font-semibold text-xs text-light-text-main">
-                  3. You Receive It
-                </h4>
-                <p className="text-[10px] text-light-text-muted leading-relaxed mt-1">
-                  A handmade piece made just for you.
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-4">
-              <Link to="/custom-order" className="inline-block">
-                <Button
-                  variant="primary"
-                  className="bg-primary hover:bg-primary-hover border-primary text-xs font-bold uppercase tracking-wider px-8 py-3 rounded-full"
+      {highlights.length > 0 && (
+        <>
+          <StitchDivider />
+          <section className="bg-bg-soft dark:bg-dark-surface/60 py-16 md:py-20 w-full">
+            <motion.div
+              {...fadeUpInView}
+              className="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+            >
+              {highlights.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-4 rounded-3xl border-2 border-dashed border-light-border dark:border-dark-border bg-bg-warm/90 dark:bg-dark-bg/80 p-5"
                 >
-                  Start Custom Order
-                </Button>
-              </Link>
-            </div>
+                  <span
+                    className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-lg text-ink ${TILE_TONES[idx % TILE_TONES.length]}`}
+                    aria-hidden="true"
+                  >
+                    {item.icon}
+                  </span>
+                  <div>
+                    <h3 className="font-sans font-bold text-sm text-light-text-main">
+                      {item.title}
+                    </h3>
+                    {item.desc && (
+                      <p className="text-xs sm:text-sm text-light-text-muted mt-0.5">
+                        {item.desc}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </section>
+        </>
+      )}
+
+      {/* CUSTOM ORDER BANNER */}
+      <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-20 w-full">
+        <motion.div
+          {...fadeUpInView}
+          className="relative rounded-[2.5rem] border-2 border-dashed border-light-border dark:border-dark-border overflow-hidden bg-bg-soft/60 dark:bg-dark-surface p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none -top-12 right-10 absolute w-48 h-48 rounded-full bg-blush/50 dark:bg-primary/10 blur-2xl"
+          />
+          <div className="relative z-10 max-w-xl space-y-2">
+            <span className="text-xs uppercase tracking-[0.16em] font-bold text-highlight block">
+              Made to order
+            </span>
+            <h2 className="text-2xl md:text-4xl font-serif font-normal text-light-text-main leading-snug">
+              Looking for custom <em className="italic text-primary font-normal">colours</em> or sizing?
+            </h2>
           </div>
-        </div>
+          <Link to="/custom-order" className="relative z-10 inline-block shrink-0">
+            <Button variant="primary" size="lg">
+              Start custom order
+            </Button>
+          </Link>
+        </motion.div>
       </section>
     </div>
   );

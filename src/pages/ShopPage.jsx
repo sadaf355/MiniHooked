@@ -1,17 +1,24 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { useLocation, Link, useNavigate } from "react-router-dom";
-import { useProducts, useCart, useWishlist, useNotification } from "../hooks";
-import { FiSliders, FiX, FiSearch, FiHeart, FiShoppingCart } from "react-icons/fi";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useProducts, useCart, useNotification, useSettings } from "../hooks";
+import {
+  ProductCard,
+  PageBanner,
+  EmptyState,
+  Button,
+  ProductGridSkeleton,
+} from "../components";
+import { FiSliders, FiX, FiSearch } from "react-icons/fi";
 import { formatPrice } from "../utils/formatters";
 import { cn } from "../utils/cn";
 
 export const ShopPage = () => {
   usePageTitle("Shop");
-  const { products, categories } = useProducts();
+  const { products, categories, loading } = useProducts();
   const { addToCart } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
   const { showSuccess } = useNotification();
+  const { settings } = useSettings();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -187,34 +194,18 @@ export const ShopPage = () => {
   }, [filteredProducts, sortBy]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-10 bg-bg-warm/15 text-left space-y-8">
-      {/* Search Header Banner */}
-      <div className="relative rounded-[2.5rem] overflow-hidden border border-light-border dark:border-dark-border bg-bg-soft/40 dark:bg-dark-surface shadow-xs flex flex-col md:flex-row items-stretch min-h-[14rem]">
-        {/* Left info text */}
-        <div className="p-8 md:p-10 flex-1 flex flex-col justify-center space-y-4">
-          <span className="text-xs tracking-[0.2em] font-bold text-primary block">
-            HANDMADE. HEARTFELT. HOMEGROWN.
-          </span>
-          <h1 className="text-3xl font-serif font-semibold text-light-text-main flex items-center gap-1.5 leading-none">
-            {searchQuery ? "Search Results" : "Shop All"}
-          </h1>
-          <p className="text-sm text-light-text-muted leading-relaxed font-normal">
-            {searchQuery
-              ? `Showing results matching "${searchQuery}"`
-              : "Discover our complete collection of cozy handcrafted crochet creations, each made stitch-by-stitch with premium quality yarns."}
-          </p>
-        </div>
-
-        {/* Right background panel */}
-        <div className="w-full md:w-2/5 min-h-[11rem] md:min-h-auto relative bg-blush knit dark:bg-dark-surface-hover border-t md:border-t-0 md:border-l border-light-border dark:border-dark-border">
-          <div
-            className="absolute inset-0 grid place-items-center text-6xl"
-            aria-label="Product image placeholder"
-          >
-            🧶
-          </div>
-        </div>
-      </div>
+    <div className="w-full max-w-7xl mx-auto px-6 md:px-10 py-8 md:py-12 text-left space-y-8">
+      <PageBanner
+        breadcrumbs={[{ label: "Shop", path: "/shop" }]}
+        eyebrow={settings?.tagline || "Small batch crochet"}
+        title={searchQuery ? "Search" : "Shop"}
+        accent={searchQuery ? "results" : "all"}
+        subtitle={
+          searchQuery
+            ? `Showing results for "${searchQuery}"`
+            : `${products.length} handmade pieces across ${categories.length} collections.`
+        }
+      />
 
       {/* Main double-column workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -475,53 +466,54 @@ export const ShopPage = () => {
           </div>
 
           {/* Products listings catalog */}
-          {sortedProducts.length === 0 ? (
-            <div className="p-16 text-center border border-light-border bg-bg-soft/40 dark:bg-dark-surface rounded-3xl shadow-xs">
-              <p className="text-sm text-light-text-muted italic">
-                No items match your specifications.
-              </p>
-              <button
-                onClick={handleResetFilters}
-                className="mt-4 min-h-11 px-6 py-2 border border-primary/30 rounded-full text-xs font-bold uppercase text-primary hover:bg-bg-soft dark:hover:bg-dark-bg cursor-pointer bg-bg-warm dark:bg-dark-bg"
-              >
-                Clear all filters
-              </button>
-            </div>
+          {loading ? (
+            <ProductGridSkeleton count={6} colsClass="grid-cols-2 md:grid-cols-3" />
+          ) : sortedProducts.length === 0 ? (
+            <EmptyState
+              title="No matching pieces"
+              description="Try clearing or adjusting your search filters."
+              action={
+                <Button variant="outline" onClick={handleResetFilters}>
+                  Clear all filters
+                </Button>
+              }
+            />
           ) : (
             <div
               className={cn(
-                isGrid ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" : "space-y-4",
+                isGrid ? "grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6" : "space-y-4",
               )}
             >
               {sortedProducts.map((p) => {
-                const liked = isInWishlist(p.id);
-
                 if (!isGrid) {
                   // LIST VIEW
                   return (
                     <div
                       key={p.id}
                       onClick={() => navigate(`/product/${p.id}`)}
-                      className="group border border-light-border dark:border-dark-border rounded-2xl p-4 bg-bg-soft/40 dark:bg-dark-surface hover:shadow-xs transition-all flex items-center gap-4 text-left cursor-pointer"
+                      className="group border border-light-border dark:border-dark-border rounded-3xl p-4 bg-bg-warm dark:bg-dark-surface hover:shadow-md transition-all flex items-center gap-4 text-left cursor-pointer"
                     >
-                      <div className="w-20 h-20 rounded-xl overflow-hidden bg-blush knit flex-shrink-0 flex items-center justify-center">
+                      <div className="w-20 h-24 rounded-2xl overflow-hidden bg-blush knit flex-shrink-0 flex items-center justify-center">
                         {p.image || p.images?.[0] ? (
                           <img
                             src={p.image || p.images?.[0]}
                             alt={p.name}
+                            width={160}
+                            height={192}
+                            loading="lazy"
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="font-serif text-xl text-ink/70">
+                          <span className="font-serif text-xl text-ink/70 dark:text-blush">
                             {(p.name || "M").slice(0, 1).toUpperCase()}
                           </span>
                         )}
                       </div>
                       <div className="flex-1 min-w-0 space-y-1">
-                        <span className="text-[10px] text-primary uppercase font-bold tracking-widest">
+                        <span className="text-[11px] text-highlight uppercase font-bold tracking-widest">
                           {p.category}
                         </span>
-                        <h4 className="font-serif font-semibold text-sm text-light-text-main group-hover:text-primary transition-colors truncate">
+                        <h4 className="font-serif font-normal text-base text-light-text-main group-hover:text-primary transition-colors truncate">
                           {p.name}
                         </h4>
                         <p className="text-xs text-light-text-muted line-clamp-1 font-normal">
@@ -529,98 +521,23 @@ export const ShopPage = () => {
                         </p>
                       </div>
                       <div className="text-right flex flex-col items-end gap-2">
-                        <span className="text-sm font-serif font-semibold text-light-text-main">
+                        <span className="text-base font-sans font-bold text-light-text-main">
                           {formatPrice(p.price)}
                         </span>
                         <button
                           onClick={(e) => handleAddToCart(e, p)}
-                          className="bg-primary hover:bg-primary-hover text-[#fbf6ee] px-4 min-h-11 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer"
+                          disabled={!p.inStock}
+                          className="bg-primary hover:bg-primary-hover text-[#fbf6ee] px-4 min-h-11 rounded-full text-xs font-bold cursor-pointer active:scale-[0.98] disabled:opacity-50"
                         >
-                          Add to Cart
+                          {p.inStock ? "Add to cart" : "Sold out"}
                         </button>
                       </div>
                     </div>
                   );
                 }
 
-                // GRID VIEW
-                return (
-                  <div
-                    key={p.id}
-                    onClick={() => navigate(`/product/${p.id}`)}
-                    className="group border border-light-border dark:border-dark-border rounded-[2rem] overflow-hidden bg-bg-soft/40 dark:bg-dark-surface hover:shadow-sm transition-all flex flex-col text-left cursor-pointer"
-                  >
-                    {/* Thumbnail */}
-                    <div className="relative aspect-square w-full overflow-hidden bg-blush knit border-b border-light-border/40 dark:border-dark-border">
-                      {p.image || p.images?.[0] ? (
-                        <img
-                          src={p.image || p.images?.[0]}
-                          alt={p.name}
-                          className="w-full h-full object-cover transition-transform group-hover:scale-103 duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full grid place-items-center font-serif text-4xl text-ink/60">
-                          {(p.name || "M").slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
-
-                      {/* Wishlist triggers */}
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          toggleWishlist(p);
-                        }}
-                        aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-                        className="absolute top-2.5 right-2.5 min-w-11 min-h-11 inline-flex items-center justify-center bg-bg-warm/95 dark:bg-dark-bg/90 rounded-full shadow-xs hover:scale-105 transition-transform cursor-pointer border border-light-border text-primary"
-                      >
-                        <FiHeart className={cn("w-4 h-4", liked && "fill-current")} />
-                      </button>
-
-                      {p.isFeatured && (
-                        <span className="absolute top-3.5 left-3.5 bg-bg-warm dark:bg-dark-bg text-primary border border-primary/20 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                          Bestseller
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Card Content details */}
-                    <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="text-[10px] text-primary uppercase font-bold tracking-widest">
-                          {p.category}
-                        </span>
-                        <h4 className="font-serif font-semibold text-sm text-light-text-main group-hover:text-primary transition-colors line-clamp-1 mt-0.5">
-                          {p.name}
-                        </h4>
-
-                        {/* Rating stars */}
-                        <div className="flex items-center gap-1 text-xs font-bold text-primary mt-1">
-                          <span className="text-xs">★</span>
-                          <span>{p.rating || "4.8"}</span>
-                          <span className="text-[11px] text-light-text-muted font-normal">
-                            ({p.reviewCount || 0} reviews)
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="pt-3 border-t border-light-border/40 dark:border-dark-border space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-base font-serif font-semibold text-light-text-main">
-                            {formatPrice(p.price)}
-                          </span>
-                        </div>
-
-                        <button
-                          onClick={(e) => handleAddToCart(e, p)}
-                          className="w-full min-h-11 bg-primary hover:bg-primary-hover text-[#fbf6ee] py-2 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors flex items-center justify-center gap-1.5"
-                        >
-                          <FiShoppingCart size={13} /> Add to Cart
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
+                // UNIFIED GRID CARD
+                return <ProductCard key={p.id} product={p} />;
               })}
             </div>
           )}

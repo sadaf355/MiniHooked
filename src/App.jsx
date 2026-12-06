@@ -1,5 +1,6 @@
 import React from "react";
 import { BrowserRouter } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 
 // Context Providers
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -20,30 +21,32 @@ import { AppRoutes } from "./routes/AppRoutes";
 
 function App() {
   return (
-    <BrowserRouter>
-      <SettingsProvider>
-        <ThemeProvider>
-          <NotificationProvider>
-            <AuthProvider>
-              <ProductsProvider>
-                <OrdersProvider>
-                  <CustomerProvider>
-                    <AdminProvider>
-                      <CartProvider>
-                        <WishlistProvider>
-                          <AppRoutes />
-                          <ServerWakeNotice />
-                        </WishlistProvider>
-                      </CartProvider>
-                    </AdminProvider>
-                  </CustomerProvider>
-                </OrdersProvider>
-              </ProductsProvider>
-            </AuthProvider>
-          </NotificationProvider>
-        </ThemeProvider>
-      </SettingsProvider>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <SettingsProvider>
+          <ThemeProvider>
+            <NotificationProvider>
+              <AuthProvider>
+                <ProductsProvider>
+                  <OrdersProvider>
+                    <CustomerProvider>
+                      <AdminProvider>
+                        <CartProvider>
+                          <WishlistProvider>
+                            <AppRoutes />
+                            <ServerWakeNotice />
+                          </WishlistProvider>
+                        </CartProvider>
+                      </AdminProvider>
+                    </CustomerProvider>
+                  </OrdersProvider>
+                </ProductsProvider>
+              </AuthProvider>
+            </NotificationProvider>
+          </ThemeProvider>
+        </SettingsProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

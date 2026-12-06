@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useProducts, useNotification } from "../../hooks";
 import { UploadService } from "../../services";
-import { Button, Input } from "../../components";
+import { Button, Input, ArchImage } from "../../components";
 import { FiImage, FiArrowLeft, FiSave, FiUploadCloud, FiX } from "react-icons/fi";
 import { cn } from "../../utils/cn";
 
@@ -137,13 +137,21 @@ export const AdminAddCategoryPage = () => {
 
             {/* Drag-and-drop uploader + URL fallback */}
             <div className="space-y-3">
+              <p className="text-xs text-light-text-muted font-medium">
+                Best size: portrait 900 × 1200 px (3:4)
+              </p>
               {image ? (
-                <div className="relative aspect-[4/3] max-w-xs rounded-2xl overflow-hidden border border-light-border bg-bg-soft group">
-                  <img src={image} alt="Category preview" className="w-full h-full object-cover" />
+                <div className="relative max-w-[200px] group">
+                  <ArchImage
+                    src={image}
+                    alt="Category preview"
+                    label={name || "Category"}
+                    aspect="3/4"
+                  />
                   <button
                     type="button"
                     onClick={() => setImage("")}
-                    className="absolute top-2 right-2 min-w-11 min-h-11 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute top-2 right-2 z-20 min-w-11 min-h-11 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     aria-label="Remove image"
                   >
                     <FiX />
@@ -174,7 +182,9 @@ export const AdminAddCategoryPage = () => {
                   <span className="text-xs font-bold text-light-text-main">
                     {isUploading ? "Uploading..." : "Drop category photo here or click to browse"}
                   </span>
-                  <span className="text-[10px] text-light-text-muted">PNG, JPG, or WEBP</span>
+                  <span className="text-[10px] text-light-text-muted">
+                    PNG, JPG, or WEBP · Best size: portrait 900 × 1200 px (3:4)
+                  </span>
                 </label>
               )}
               <input
@@ -289,25 +299,20 @@ export const AdminAddCategoryPage = () => {
               Preview (Customer Side)
             </h3>
             <div className="flex flex-col items-center gap-3 py-4">
-              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/20 p-1 shadow-sm">
-                {image ? (
-                  <img
-                    src={image}
-                    alt="Category Preview"
-                    className="w-full h-full object-cover rounded-full bg-bg-soft"
-                  />
-                ) : (
-                  <span className="w-full h-full grid place-items-center bg-bg-soft text-2xl font-bold text-primary">
-                    {(name || "?").slice(0, 1).toUpperCase()}
-                  </span>
-                )}
+              <div className="w-36">
+                <ArchImage
+                  src={image}
+                  alt={name || "Category Preview"}
+                  label={name || "Category"}
+                  aspect="3/4"
+                />
               </div>
               <div>
-                <h4 className="font-serif font-semibold text-sm text-light-text-main">
+                <h4 className="font-serif font-normal text-base text-light-text-main">
                   {name || "Category Name"}
                 </h4>
-                <span className="text-[9px] uppercase tracking-widest text-light-text-muted font-bold mt-0.5 block">
-                  Shop Now →
+                <span className="text-xs text-primary font-bold mt-1 block">
+                  Shop now →
                 </span>
               </div>
             </div>

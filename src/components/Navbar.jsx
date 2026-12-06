@@ -73,10 +73,10 @@ export const Navbar = () => {
 
         <header
           className={cn(
-            "w-full transition-all duration-300 border-b border-transparent py-4 px-6 md:px-12",
+            "w-full transition-all duration-300 border-b px-6 md:px-12",
             isScrolled
               ? "glass-effect shadow-xs border-light-border dark:border-dark-border py-3"
-              : "bg-bg-warm/95 dark:bg-dark-bg/95 backdrop-blur-xs py-5",
+              : "bg-bg-warm/85 dark:bg-dark-bg/85 backdrop-blur-md border-transparent py-4",
           )}
         >
           <div className="max-w-7xl mx-auto flex items-center justify-between">

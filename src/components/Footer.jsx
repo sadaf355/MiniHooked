@@ -17,7 +17,7 @@ export const Footer = () => {
   const phone = settings?.businessPhone || "";
 
   return (
-    <footer className="bg-ink text-[#f1e7da] pt-14 pb-24 md:pb-10 text-left">
+    <footer className="relative bg-ink text-[#f1e7da] border-t-4 border-dashed border-[#6b564d] pt-16 pb-24 md:pb-12 text-left">
       <div className="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
         <div className="flex flex-col gap-4">
           <Link to="/" className="min-h-11 inline-flex items-center text-2xl font-serif font-semibold text-[#fbf6ee]">

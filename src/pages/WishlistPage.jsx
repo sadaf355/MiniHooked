@@ -2,7 +2,7 @@ import React from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Link } from "react-router-dom";
 import { useWishlist, useCart, useNotification } from "../hooks";
-import { Button, SectionHeader, EmptyState, Breadcrumb } from "../components";
+import { Button, EmptyState, PageBanner } from "../components";
 import { FiTrash2, FiShoppingCart, FiHeart } from "react-icons/fi";
 import { formatPrice } from "../utils/formatters";
 
@@ -19,13 +19,18 @@ export const WishlistPage = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-10">
-      {/* Breadcrumb */}
-      <div className="mb-6">
-        <Breadcrumb items={[{ label: "Wishlist", path: "/wishlist" }]} />
-      </div>
-
-      <SectionHeader title="Saved Favorites" subtitle="Wishlisted Creations" />
+    <div className="w-full max-w-7xl mx-auto px-6 md:px-10 py-8 md:py-12 space-y-8">
+      <PageBanner
+        breadcrumbs={[{ label: "Wishlist", path: "/wishlist" }]}
+        eyebrow="Saved pieces"
+        title="Saved"
+        accent="favourites"
+        subtitle={
+          wishlistItems.length > 0
+            ? `${wishlistItems.length} saved ${wishlistItems.length === 1 ? "piece" : "pieces"}`
+            : "Your saved handmade pieces appear here."
+        }
+      />
 
       {wishlistItems.length === 0 ? (
         <EmptyState
