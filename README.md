@@ -6,7 +6,7 @@ A handmade-crochet online store with two sides:
 - **Admin panel** (`/admin`): products, categories, orders and payment verification, custom orders, returns, reviews, customers, analytics and every piece of storefront content under **Settings**.
 - **Backend** (`backend/`): Express + Prisma + PostgreSQL, Cloudinary for images, optional Resend email and Telegram alerts.
 
-Nothing on the storefront is hardcoded. Store name, hero, highlights, About text, policies, FAQs, contact details, UPI ID, WhatsApp number and shipping/tax all come from **Admin → Settings**.
+Nothing on the storefront is hardcoded. Store name, hero, highlights, About text, policies, FAQs, contact details, UPI ID, Instagram handle and shipping/tax all come from **Admin → Settings**.
 
 ## Run it locally
 

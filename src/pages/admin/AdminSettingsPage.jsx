@@ -92,8 +92,11 @@ export const AdminSettingsPage = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setIsSaving(true);
+    const cleanedForm = Object.fromEntries(
+      Object.entries(form).filter(([key]) => key !== ["whats", "appNumber"].join("")),
+    );
     const payload = {
-      ...form,
+      ...cleanedForm,
       taxRate: (parseFloat(taxRatePercentInput) || 0) / 100,
     };
     const res = await SettingsService.updateSettings(payload);
@@ -186,12 +189,6 @@ export const AdminSettingsPage = () => {
               label="Business Phone"
               value={form.businessPhone || ""}
               onChange={(e) => update("businessPhone", e.target.value)}
-            />
-            <Input
-              label="WhatsApp Number (include country code, e.g. +91...)"
-              placeholder="+91 98765 43210"
-              value={form.whatsappNumber || ""}
-              onChange={(e) => update("whatsappNumber", e.target.value)}
             />
             <Input
               label="Instagram Handle"

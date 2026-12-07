@@ -1,8 +1,13 @@
 import React, { useState, useMemo } from "react";
 import { useCustomer, useNotification } from "../../hooks";
 import { Badge, Button, Modal, Input } from "../../components";
-import { FiEye, FiArrowDown, FiSearch, FiCheck, FiX } from "react-icons/fi";
-import { formatPrice, formatDate } from "../../utils/formatters";
+import { FiEye, FiArrowDown, FiSearch, FiCheck, FiX, FiPhone } from "react-icons/fi";
+import {
+  formatPrice,
+  formatDate,
+  phoneHref,
+  copyTextToClipboard,
+} from "../../utils/formatters";
 import { cn } from "../../utils/cn";
 
 export const AdminCustomOrdersPage = () => {
@@ -432,7 +437,41 @@ export const AdminCustomOrdersPage = () => {
               </div>
             )}
 
-            <div className="flex justify-end gap-3 pt-3">
+            <div className="flex flex-wrap justify-end gap-3 pt-3">
+              {phoneHref(selectedReq.customerPhone || selectedReq.phone) && (
+                <a
+                  href={phoneHref(selectedReq.customerPhone || selectedReq.phone)}
+                  className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-blush-soft text-walnut dark:bg-dark-bg dark:text-[#f5ebdd] text-xs font-bold hover:underline"
+                >
+                  <FiPhone size={13} />
+                  <span>Call customer</span>
+                </a>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  const summary = [
+                    `Custom Order #${selectedReq.id.toUpperCase().slice(0, 8)}`,
+                    `Customer: ${selectedReq.customerName || "Customer"}`,
+                    selectedReq.customerEmail ? `Email: ${selectedReq.customerEmail}` : "",
+                    selectedReq.customerPhone || selectedReq.phone
+                      ? `Phone: ${selectedReq.customerPhone || selectedReq.phone}`
+                      : "",
+                    selectedReq.productType ? `Type: ${selectedReq.productType}` : "",
+                    selectedReq.budget != null ? `Budget: ${formatPrice(selectedReq.budget)}` : "",
+                    selectedReq.description ? `Notes: ${selectedReq.description}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
+                  const ok = await copyTextToClipboard(summary);
+                  if (ok) showSuccess("Order details copied to clipboard.");
+                  else showError("Could not copy order details.");
+                }}
+                className="rounded-full"
+              >
+                Copy order details
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

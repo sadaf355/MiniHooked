@@ -12,7 +12,7 @@ import {
 import { fadeUpInView } from "../animations";
 import { useProducts, useSettings } from "../hooks";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { formatPrice } from "../utils/formatters";
+import { formatPrice, cleanInstagramHandle, instagramProfileUrl } from "../utils/formatters";
 import { cn } from "../utils/cn";
 
 export const HomePage = () => {
@@ -27,7 +27,8 @@ export const HomePage = () => {
   const highlights = settings?.highlights || [];
   const faqs = settings?.faqs || [];
   const instagramGallery = settings?.instagramGallery || [];
-  const instagramHandle = settings?.instagram || "";
+  const instagramHandle = cleanInstagramHandle(settings?.instagram);
+  const instagramUrl = instagramProfileUrl(settings?.instagram);
   const storeName = settings?.storeName || "MiniHooked";
   const tagline = settings?.tagline || "";
   const story = (settings?.aboutPolicy || "").trim();
@@ -35,7 +36,10 @@ export const HomePage = () => {
   const refundPolicy = (settings?.refundPolicy || "").trim();
   const freeShippingAbove = Number(settings?.freeShippingAbove || 0);
   const contactSummary =
-    settings?.instagram || settings?.whatsappNumber || settings?.businessEmail || settings?.supportEmail || "";
+    (instagramHandle ? `@${instagramHandle}` : "") ||
+    settings?.businessEmail ||
+    settings?.supportEmail ||
+    "";
 
   usePageTitle("", tagline);
 
@@ -107,8 +111,8 @@ export const HomePage = () => {
     },
     {
       num: 2,
-      title: "Pay by UPI & confirm on WhatsApp",
-      text: "Complete your UPI payment and send your order details so we can begin.",
+      title: "Pay by UPI & enter your UTR",
+      text: "Pay by UPI and enter your UTR. I confirm it, and you can follow your order in My Orders or message us on Instagram.",
     },
     {
       num: 3,
@@ -638,15 +642,15 @@ export const HomePage = () => {
               ))}
             </div>
 
-            {instagramHandle && (
+            {instagramUrl && (
               <div className="mt-6 text-center">
                 <a
-                  href={`https://instagram.com/${instagramHandle.replace("@", "")}`}
+                  href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center min-h-11 text-sm font-bold text-cherry dark:text-[#f27a8b] hover:underline"
                 >
-                  Follow {instagramHandle}
+                  Follow @{instagramHandle}
                 </a>
               </div>
             )}

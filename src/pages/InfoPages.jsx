@@ -5,6 +5,7 @@ import { Button, Input, PageBanner, EmptyState } from "../components";
 import { FiMail, FiInstagram, FiPhone } from "react-icons/fi";
 import { useSettings } from "../hooks";
 import { ContactService } from "../services";
+import { cleanInstagramHandle, instagramProfileUrl, instagramDmUrl } from "../utils/formatters";
 
 export const AboutPage = () => {
   usePageTitle("About");
@@ -86,7 +87,9 @@ export const ContactPage = () => {
 
   const contactEmail = settings?.businessEmail || settings?.supportEmail || "";
   const contactPhone = settings?.businessPhone || "";
-  const instagramHandle = settings?.instagram || "";
+  const instagramHandle = cleanInstagramHandle(settings?.instagram);
+  const instagramUrl = instagramProfileUrl(settings?.instagram);
+  const igDmUrl = instagramDmUrl(settings?.instagram);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -129,18 +132,29 @@ export const ContactPage = () => {
                 <span>{contactPhone}</span>
               </div>
             )}
-            {instagramHandle && (
+            {instagramUrl && (
               <div className="flex items-center gap-3 min-w-0">
                 <FiInstagram className="text-cherry dark:text-[#f27a8b] shrink-0" size={16} />
                 <a
-                  href={`https://instagram.com/${instagramHandle.replace("@", "")}`}
+                  href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-h-11 inline-flex items-center hover:text-cherry hover:underline break-all"
                 >
-                  {instagramHandle}
+                  @{instagramHandle}
                 </a>
               </div>
+            )}
+            {igDmUrl && (
+              <a
+                href={igDmUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 w-full rounded-full bg-cherry hover:bg-cherry-deep text-ivory px-5 min-h-11 text-sm font-bold transition-colors"
+              >
+                <FiInstagram size={16} />
+                <span>Message us on Instagram</span>
+              </a>
             )}
             {!contactEmail && !contactPhone && !instagramHandle && (
               <p>Use the form to reach out — we'll get back to you soon.</p>

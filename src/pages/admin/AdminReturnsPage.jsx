@@ -1,12 +1,17 @@
 import React, { useState, useMemo } from "react";
 import { useCustomer, useNotification } from "../../hooks";
 import { Button, Modal } from "../../components";
-import { FiEye, FiCheck, FiX, FiArrowDown, FiSearch } from "react-icons/fi";
-import { formatDate } from "../../utils/formatters";
+import { FiEye, FiCheck, FiX, FiArrowDown, FiSearch, FiPhone } from "react-icons/fi";
+import {
+  formatDate,
+  phoneHref,
+  buildOrderSummaryText,
+  copyTextToClipboard,
+} from "../../utils/formatters";
 
 export const AdminReturnsPage = () => {
   const { returns, approveReturnRequest, rejectReturnRequest } = useCustomer();
-  const { showSuccess, showWarning } = useNotification();
+  const { showSuccess, showWarning, showError } = useNotification();
 
   // Search/Filters states
   const [search, setSearch] = useState("");
@@ -350,7 +355,38 @@ export const AdminReturnsPage = () => {
                 "{selectedReturn.reason || "No message supplied."}"
               </p>
             </div>
-            <div className="flex justify-end pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
+              {phoneHref(selectedReturn.phone || selectedReturn.order?.shippingAddress?.phone) && (
+                <a
+                  href={phoneHref(selectedReturn.phone || selectedReturn.order?.shippingAddress?.phone)}
+                  className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-blush-soft text-walnut dark:bg-dark-bg dark:text-[#f5ebdd] text-xs font-bold hover:underline"
+                >
+                  <FiPhone size={13} />
+                  <span>Call customer</span>
+                </a>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  const summary = selectedReturn.order
+                    ? `${buildOrderSummaryText(selectedReturn.order)}\nIssue: ${selectedReturn.reason || "N/A"}`
+                    : [
+                        `Order #${(selectedReturn.orderId || selectedReturn.id || "").slice(0, 8).toUpperCase()}`,
+                        `Customer: ${selectedReturn.customerName || "Customer"}`,
+                        selectedReturn.phone ? `Phone: ${selectedReturn.phone}` : "",
+                        selectedReturn.reason ? `Issue: ${selectedReturn.reason}` : "",
+                      ]
+                        .filter(Boolean)
+                        .join("\n");
+                  const ok = await copyTextToClipboard(summary);
+                  if (ok) showSuccess("Order details copied to clipboard.");
+                  else showError("Could not copy order details.");
+                }}
+                className="rounded-full min-h-11 px-5"
+              >
+                Copy order details
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

@@ -1,15 +1,18 @@
 import React, { useState } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useNavigate } from "react-router-dom";
-import { useAuth, useCustomer, useNotification } from "../hooks";
+import { useAuth, useCustomer, useNotification, useSettings } from "../hooks";
 import { Button, PageBanner, Input, Dropdown } from "../components";
-import { FiInfo } from "react-icons/fi";
+import { FiInfo, FiInstagram } from "react-icons/fi";
+import { instagramDmUrl } from "../utils/formatters";
 
 export const CustomOrderPage = () => {
   usePageTitle("Custom orders");
   const { user, isAuthenticated } = useAuth();
   const { addCustomOrder } = useCustomer();
   const { showSuccess, showError } = useNotification();
+  const { settings } = useSettings();
+  const igDmUrl = instagramDmUrl(settings?.instagram);
   const navigate = useNavigate();
 
   // Form states
@@ -121,6 +124,17 @@ export const CustomOrderPage = () => {
               wedding bouquets may require sourcing specialty yarns.
             </p>
           </div>
+          {igDmUrl && (
+            <a
+              href={igDmUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory px-5 min-h-11 text-sm font-bold transition-colors"
+            >
+              <FiInstagram size={16} />
+              <span>Message us on Instagram</span>
+            </a>
+          )}
         </div>
 
         {/* Right Column: Inquiry Form */}

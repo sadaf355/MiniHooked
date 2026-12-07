@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { FiInstagram } from "react-icons/fi";
 import { QRCodeSVG } from "qrcode.react";
 import { API_BASE } from "../config/api";
 import { OrderService } from "../services/OrderService";
 import { UploadService } from "../services/UploadService";
-import { formatPrice } from "../utils/formatters";
+import { formatPrice, instagramDmUrl } from "../utils/formatters";
 import { useNotification } from "../hooks";
 export default function PaymentPage() {
   const { id } = useParams(),
@@ -74,6 +75,7 @@ export default function PaymentPage() {
     );
   }
   const vpa = settings?.upiVpa;
+  const igDmUrl = instagramDmUrl(settings?.instagram);
   const payee = settings?.storeName || "Store";
   const amount = Number(order.total || 0).toFixed(2);
   const upi = `upi://pay?pa=${encodeURIComponent(vpa || "")}&pn=${encodeURIComponent(payee)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Order ${id}`)}`;
@@ -187,6 +189,22 @@ export default function PaymentPage() {
             </button>
           </form>
         </>
+      )}
+      {igDmUrl && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[22px] border-2 border-dashed border-cherry/25 dark:border-dark-border bg-ivory/70 dark:bg-dark-bg/50 px-5 py-4">
+          <p className="text-sm text-light-text-muted">
+            Have a question about payment or your order? Track progress in My Orders anytime.
+          </p>
+          <a
+            href={igDmUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 shrink-0 rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory px-5 min-h-11 text-sm font-bold transition-colors"
+          >
+            <FiInstagram size={16} />
+            <span>Message us on Instagram</span>
+          </a>
+        </div>
       )}
     </main>
   );

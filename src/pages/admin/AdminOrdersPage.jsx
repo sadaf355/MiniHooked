@@ -1,15 +1,16 @@
 import React, { useState, useMemo } from "react";
 import { useOrders, useNotification } from "../../hooks";
 import { Badge, Button, Dropdown, Modal, Input } from "../../components";
-import { FiEye, FiEdit3, FiSearch, FiCalendar, FiArrowDown } from "react-icons/fi";
-import { formatPrice, formatDate } from "../../utils/formatters";
+import { FiEye, FiEdit3, FiSearch, FiCalendar, FiArrowDown, FiPhone, FiCopy } from "react-icons/fi";
+import {
+  formatPrice,
+  formatDate,
+  phoneHref,
+  buildOrderSummaryText,
+  copyTextToClipboard,
+} from "../../utils/formatters";
 import { cn } from "../../utils/cn";
 import { API_BASE } from "../../config/api";
-
-const toWhatsAppNumber = (value) => {
-  const digits = String(value || "").replace(/\D/g, "");
-  return digits.length === 10 ? `91${digits}` : digits;
-};
 
 export const AdminOrdersPage = () => {
   const { orders, updateOrderStatus } = useOrders();
@@ -488,36 +489,29 @@ export const AdminOrdersPage = () => {
                               </button>
                             </>
                           )}
-                        {ord.shippingAddress?.phone && (
-                          <button
-                            onClick={() => {
-                              const templates = {
-                                confirmed: `Hello ${customerName}, your order #${ord.id.slice(0, 8).toUpperCase()} is confirmed. Thank you!`,
-                                shipped: `Hello ${customerName}, your order #${ord.id.slice(0, 8).toUpperCase()} has shipped.${ord.trackingNumber ? ` Tracking: ${ord.trackingNumber}` : ""}`,
-                                delivered: `Hello ${customerName}, your order #${ord.id.slice(0, 8).toUpperCase()} has been delivered. We hope you love it!`,
-                              };
-                              const selectedTemplate = window.prompt(
-                                "Choose message template: confirmed, shipped, or delivered",
-                                templates[ord.status] ? ord.status : "confirmed",
-                              );
-                              if (!selectedTemplate || !templates[selectedTemplate]) return;
-                              const message = window.prompt(
-                                "Edit WhatsApp message before sending:",
-                                templates[selectedTemplate],
-                              );
-                              if (message !== null)
-                                window.open(
-                                  `https://wa.me/${toWhatsAppNumber(ord.shippingAddress.phone)}?text=${encodeURIComponent(message)}`,
-                                  "_blank",
-                                  "noopener,noreferrer",
-                                );
-                            }}
-                            className="min-h-11 px-3 rounded-full bg-blush-soft text-walnut dark:bg-dark-bg dark:text-[#f5ebdd] text-[10px] font-bold cursor-pointer"
-                            title="Message customer on WhatsApp"
+                        {phoneHref(ord.shippingAddress?.phone) && (
+                          <a
+                            href={phoneHref(ord.shippingAddress.phone)}
+                            className="inline-flex items-center gap-1 min-h-11 px-3 rounded-full bg-blush-soft text-walnut dark:bg-dark-bg dark:text-[#f5ebdd] text-[10px] font-bold hover:underline"
+                            title="Call customer"
                           >
-                            WhatsApp
-                          </button>
+                            <FiPhone size={11} />
+                            <span>Call customer</span>
+                          </a>
                         )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const ok = await copyTextToClipboard(buildOrderSummaryText(ord));
+                            if (ok) showSuccess("Order details copied to clipboard.");
+                            else showError("Could not copy order details.");
+                          }}
+                          className="inline-flex items-center gap-1 min-h-11 px-3 rounded-full border border-light-border dark:border-dark-border text-[10px] font-bold cursor-pointer"
+                          title="Copy order details"
+                        >
+                          <FiCopy size={11} />
+                          <span>Copy order details</span>
+                        </button>
                         <button
                           onClick={() => {
                             const content = `<h2>Packing slip</h2><p>Order #${ord.id.slice(0, 8).toUpperCase()}</p><p>${customerName}<br/>${[ord.shippingAddress?.house, ord.shippingAddress?.street, ord.shippingAddress?.area, ord.shippingAddress?.city, ord.shippingAddress?.state, ord.shippingAddress?.pincode].filter(Boolean).join(", ")}<br/>${customerPhone}</p><hr/><ul>${(ord.items || []).map((i) => `<li>${i.product?.name || "Item"} × ${i.quantity}</li>`).join("")}</ul><b>Total: ${formatPrice(ord.total)}</b>`;
@@ -659,7 +653,28 @@ export const AdminOrdersPage = () => {
               </span>
             </div>
 
-            <div className="flex justify-end pt-3">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-3">
+              {phoneHref(selectedOrder.shippingAddress?.phone) && (
+                <a
+                  href={phoneHref(selectedOrder.shippingAddress.phone)}
+                  className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-blush-soft text-walnut dark:bg-dark-bg dark:text-[#f5ebdd] text-xs font-bold hover:underline"
+                >
+                  <FiPhone size={13} />
+                  <span>Call customer</span>
+                </a>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  const ok = await copyTextToClipboard(buildOrderSummaryText(selectedOrder));
+                  if (ok) showSuccess("Order details copied to clipboard.");
+                  else showError("Could not copy order details.");
+                }}
+                className="rounded-full"
+              >
+                Copy order details
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

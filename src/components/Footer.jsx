@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { FiInstagram, FiMail, FiPhone } from "react-icons/fi";
 import { useSettings, useProducts } from "../hooks";
+import { cleanInstagramHandle, instagramProfileUrl } from "../utils/formatters";
 
 const linkClass =
   "inline-flex items-center justify-center min-h-11 min-w-11 px-3 text-[15px] text-ivory/90 hover:text-ivory hover:underline transition-colors";
@@ -12,7 +13,8 @@ export const Footer = () => {
 
   const storeName = settings?.storeName || "MiniHooked";
   const tagline = settings?.tagline || "";
-  const instagramHandle = settings?.instagram || "";
+  const instagramHandle = cleanInstagramHandle(settings?.instagram);
+  const instagramUrl = instagramProfileUrl(settings?.instagram);
   const contactEmail = settings?.businessEmail || settings?.supportEmail || "";
   const phone = settings?.businessPhone || "";
 
@@ -124,15 +126,15 @@ export const Footer = () => {
                     </a>
                   </li>
                 )}
-                {instagramHandle && (
+                {instagramUrl && (
                   <li>
                     <a
-                      href={`https://instagram.com/${instagramHandle.replace("@", "")}`}
+                      href={instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={linkClass}
                     >
-                      <FiInstagram size={15} className="mr-2" /> {instagramHandle}
+                      <FiInstagram size={15} className="mr-2" /> Follow @{instagramHandle}
                     </a>
                   </li>
                 )}
