@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useProducts, useNotification, useAuth } from "../hooks";
 import { ReviewService } from "../services";
 import { EmptyState } from "../components";
-import { formatPrice } from "../utils/formatters";
+import { formatPrice, productPath } from "../utils/formatters";
 
 export const CustomerReviewsPage = () => {
   usePageTitle("Reviews");
@@ -219,7 +219,10 @@ export const CustomerReviewsPage = () => {
                 {formatPrice(activeProduct.price)}
               </span>
               <button
-                onClick={() => navigate(`/product/${activeProduct.id}`)}
+                onClick={() => {
+                  const target = productPath(activeProduct);
+                  if (target) navigate(target);
+                }}
                 className="min-h-11 border-2 border-walnut dark:border-dark-border hover:bg-walnut hover:text-ivory text-light-text-main text-xs font-bold uppercase tracking-wider px-5 py-2 rounded-full cursor-pointer transition-colors"
               >
                 View Product

@@ -1,14 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useAuth, useOrders, useWishlist, useNotification } from "../hooks";
-import { formatPrice, formatDate } from "../utils/formatters";
+import { formatPrice, formatDate, instagramDmUrl } from "../utils/formatters";
 import { useSettings } from "../hooks";
 import { OrderService } from "../services";
-import { PageBanner } from "../components";
-const toWhatsAppNumber = (value) => {
-  const digits = String(value || "").replace(/\D/g, "");
-  return digits.length === 10 ? `91${digits}` : digits;
-};
+import { PageBanner, ProductCard } from "../components";
 export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
   const { user, isAuthenticated, logout, updateProfile } = useAuth();
   const { orders, loading } = useOrders();
@@ -123,14 +119,14 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
                     Payment details
                   </Link>
                 )}
-                {settings?.whatsappNumber && (
+                {instagramDmUrl(settings?.instagram) && (
                   <a
                     className="inline-flex items-center justify-center w-full sm:w-auto min-h-11 px-4 rounded-full bg-walnut hover:bg-cherry-deep text-ivory text-xs font-bold transition-colors text-center"
                     target="_blank"
-                    rel="noreferrer"
-                    href={`https://wa.me/${toWhatsAppNumber(settings.whatsappNumber)}?text=${encodeURIComponent(`Hello, here are my order details.\nOrder: #${o.id.slice(0, 8).toUpperCase()}\nItems: ${o.items.map((i) => `${i.product?.name || "Item"} x ${i.quantity}`).join(", ")}\nAmount: ${formatPrice(o.total)}\nAddress: ${[o.address?.house, o.address?.street, o.address?.area, o.address?.city, o.address?.state, o.address?.pincode].filter(Boolean).join(", ")}`)}`}
+                    rel="noopener noreferrer"
+                    href={instagramDmUrl(settings?.instagram)}
                   >
-                    Send order details on WhatsApp
+                    Message us on Instagram
                   </a>
                 )}
                 {o.status === "delivered" && (
@@ -172,18 +168,25 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
       )}
       {tab === "wishlist" && (
         <section className="rounded-[26px] border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface p-6">
-          <h2 className="font-serif font-bold text-[22px] mb-4">Your wishlist</h2>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 className="font-serif font-bold text-[22px]">Your wishlist</h2>
+            <Link
+              to="/wishlist"
+              className="text-xs font-bold text-cherry dark:text-[#f27a8b] hover:underline"
+            >
+              Open full wishlist
+            </Link>
+          </div>
           {wishlistItems.length ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 items-start">
               {wishlistItems.map((item, i) => (
-                <article key={item.id || item.variantId || i} className="border-2 border-walnut/15 dark:border-dark-border bg-white dark:bg-dark-bg rounded-[18px] p-4">
-                  <p className="font-serif italic font-medium text-lg text-light-text-main">
-                    {item.name || item.variant?.product?.name || "Saved product"}
-                  </p>
-                  <p className="text-xs text-light-text-muted mt-1">
-                    {item.variant?.color || ""} {item.variant?.size || ""}
-                  </p>
-                </article>
+                <ProductCard
+                  key={item.id || item.variantId || i}
+                  product={{
+                    ...item,
+                    image: item.image || item.images?.[0],
+                  }}
+                />
               ))}
             </div>
           ) : (
@@ -375,14 +378,14 @@ export const OrderDetailsPage = () => {
           )}
         </section>
       )}
-      {settings?.whatsappNumber && (
+      {instagramDmUrl(settings?.instagram) && (
         <a
           className="w-full sm:w-auto justify-center rounded-full bg-walnut hover:bg-cherry-deep text-ivory px-6 min-h-11 inline-flex items-center text-sm font-bold transition-colors text-center"
           target="_blank"
-          rel="noreferrer"
-          href={`https://wa.me/${toWhatsAppNumber(settings.whatsappNumber)}?text=${encodeURIComponent(`Hello, my order is #${order.id.slice(0, 8).toUpperCase()}.\nItems: ${order.items.map((i) => `${i.product?.name || "Item"} x ${i.quantity}`).join(", ")}\nAmount: ${formatPrice(order.total)}\nAddress: ${[order.shippingAddress?.house, order.shippingAddress?.street, order.shippingAddress?.area, order.shippingAddress?.city, order.shippingAddress?.state, order.shippingAddress?.pincode].filter(Boolean).join(", ")}`)}`}
+          rel="noopener noreferrer"
+          href={instagramDmUrl(settings?.instagram)}
         >
-          Send order details on WhatsApp
+          Message us on Instagram
         </a>
       )}
       {order.status === "delivered" && (

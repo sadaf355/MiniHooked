@@ -13,7 +13,7 @@ import { Button, ProductCard } from "../components";
 import {
   FiHeart,
   FiShoppingCart,
-  FiMessageCircle,
+  FiInstagram,
   FiStar,
   FiMinus,
   FiPlus,
@@ -21,9 +21,9 @@ import {
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
-import { formatPrice, formatDate } from "../utils/formatters";
+import { formatPrice, formatDate, instagramDmUrl, productPath } from "../utils/formatters";
 import { cn } from "../utils/cn";
-import { ReviewService } from "../services";
+import { ReviewService, ProductService } from "../services";
 
 const COLOR_TOKEN_MAP = {
   cherry: "var(--color-cherry)",
@@ -72,10 +72,6 @@ const isDarkSwatch = (colorName = "") => {
   const key = colorName.trim().toLowerCase();
   return DARK_SWATCH_KEYS.some((k) => key.includes(k));
 };
-const toWhatsAppNumber = (value) => {
-  const digits = String(value || "").replace(/\D/g, "");
-  return digits.length === 10 ? `91${digits}` : digits;
-};
 
 const isMeaningfulOption = (val, ignored) => {
   if (!val) return false;
@@ -85,14 +81,39 @@ const isMeaningfulOption = (val, ignored) => {
 export const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { products, getProductById, getRelatedProducts } = useProducts();
+  const { products, getProductById, getRelatedProducts, loading: catalogLoading } = useProducts();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { showSuccess, showError } = useNotification();
   const { settings } = useSettings();
   const { isAuthenticated } = useAuth();
 
-  const product = getProductById(id);
+  const contextProduct = getProductById(id);
+  const [fetchedProduct, setFetchedProduct] = useState(null);
+  const [isFetchingSingle, setIsFetchingSingle] = useState(false);
+
+  useEffect(() => {
+    setFetchedProduct(null);
+    if (!id || id === "undefined" || id === "null") return;
+    if (catalogLoading || contextProduct) {
+      setIsFetchingSingle(false);
+      return;
+    }
+    let active = true;
+    setIsFetchingSingle(true);
+    ProductService.getProductById(id)
+      .then((res) => {
+        if (active) setFetchedProduct(res);
+      })
+      .finally(() => {
+        if (active) setIsFetchingSingle(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, catalogLoading, contextProduct]);
+
+  const product = contextProduct || (fetchedProduct?.id === id ? fetchedProduct : null);
   usePageTitle(product?.name || "Product", product?.description);
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -203,6 +224,14 @@ export const ProductPage = () => {
     }
   }, [maxStock, quantity]);
 
+  if ((catalogLoading || isFetchingSingle) && !product) {
+    return (
+      <div className="w-full max-w-7xl mx-auto px-6 py-20 text-center">
+        <p className="text-sm text-light-text-muted">Loading product…</p>
+      </div>
+    );
+  }
+
   if (!product) {
     return (
       <div className="w-full max-w-7xl mx-auto px-6 py-20 text-center">
@@ -259,12 +288,7 @@ export const ProductPage = () => {
     );
   };
 
-  const whatsappDigits = toWhatsAppNumber(settings?.whatsappNumber);
-  const whatsappUrl = whatsappDigits
-    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-        `Hi! I have a question about "${product.name}": ${typeof window !== "undefined" ? window.location.href : ""}`,
-      )}`
-    : "";
+  const igDmUrl = instagramDmUrl(settings?.instagram);
 
   // Real data-driven detail rows (hide any row with no real data)
   const dimensionParts = [
@@ -308,7 +332,7 @@ export const ProductPage = () => {
     e.preventDefault();
     if (!isAuthenticated) {
       showError("Please sign in to write a review.");
-      navigate("/login", { state: { from: `/product/${product.id}` } });
+      navigate("/login", { state: { from: productPath(product) || `/product/${id}` } });
       return;
     }
     if (!reviewText.trim()) {
@@ -690,16 +714,16 @@ export const ProductPage = () => {
               Handmade with care · Processed in 4–5 days after UPI confirmation
             </p>
 
-            {/* WhatsApp Outline Button (only if WhatsApp number is set in Settings) */}
-            {whatsappUrl && (
+            {/* Instagram DM Outline Button (only if handle is set in Settings) */}
+            {igDmUrl && (
               <a
-                href={whatsappUrl}
+                href={igDmUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full min-h-11 rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-bold transition-colors"
               >
-                <FiMessageCircle size={18} />
-                <span>Ask about this piece on WhatsApp</span>
+                <FiInstagram size={18} />
+                <span>Message us on Instagram</span>
               </a>
             )}
           </div>
@@ -750,7 +774,7 @@ export const ProductPage = () => {
             onClick={() => {
               if (!isAuthenticated) {
                 showError("Please sign in to write a review.");
-                navigate("/login", { state: { from: `/product/${product.id}` } });
+                navigate("/login", { state: { from: productPath(product) || `/product/${id}` } });
                 return;
               }
               setShowReviewForm((prev) => !prev);

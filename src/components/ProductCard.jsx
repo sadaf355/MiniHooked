@@ -2,10 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { FiHeart, FiStar } from "react-icons/fi";
 import { useCart, useWishlist, useNotification } from "../hooks";
-import { formatPrice } from "../utils/formatters";
+import { formatPrice, productPath } from "../utils/formatters";
 import { cn } from "../utils/cn";
 
-export const ProductCard = ({ product, className }) => {
+export const ProductCard = ({ product, className, onRemoveUnavailable }) => {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { showSuccess } = useNotification();
@@ -16,13 +16,52 @@ export const ProductCard = ({ product, className }) => {
     category,
     price,
     image,
+    images,
     inStock,
     rating,
     reviewCount,
     isFeatured,
     newArrival,
+    isUnavailable,
   } = product;
-  const wishlisted = isInWishlist(id);
+  const href = productPath(product);
+  const resolvedImage = image || images?.[0];
+  const resolvedId = product.productId || id;
+  const wishlisted = isInWishlist(resolvedId);
+
+  if (isUnavailable || !href) {
+    return (
+      <div
+        className={cn(
+          "flex flex-col h-full text-left rounded-[20px] border-2 border-dashed border-cherry/33 dark:border-dark-border bg-cream dark:bg-dark-surface p-4 justify-between gap-4",
+          className,
+        )}
+      >
+        <div className="aspect-square w-full rounded-[14px] bg-oat knit dark:bg-dark-bg flex flex-col items-center justify-center text-center p-4">
+          <span className="text-xs font-bold uppercase tracking-wider text-cherry dark:text-[#f27a8b] mb-1">
+            No longer available
+          </span>
+          <p className="font-serif italic font-medium text-base text-light-text-main line-clamp-2">
+            {name || "Saved piece"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (onRemoveUnavailable) {
+              onRemoveUnavailable(product);
+            } else {
+              toggleWishlist(product);
+              showSuccess(`Removed "${name || "item"}" from your wishlist.`);
+            }
+          }}
+          className="min-h-11 w-full rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory text-sm font-bold transition-colors cursor-pointer"
+        >
+          Remove
+        </button>
+      </div>
+    );
+  }
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -42,14 +81,25 @@ export const ProductCard = ({ product, className }) => {
   };
 
   return (
-    <div className={cn("group flex flex-col h-full text-left", className)}>
-      <Link to={`/product/${id}`} className="flex flex-col flex-1 focus-visible:outline-none">
+    <div className={cn("group flex flex-col h-full text-left relative", className)}>
+      {/* Top-left Wishlist Heart (44px tap target, kept outside Link for valid semantics) */}
+      <button
+        type="button"
+        onClick={handleWishlistToggle}
+        className="absolute top-2.5 left-2.5 z-30 w-11 h-11 rounded-full bg-cream/90 dark:bg-dark-bg/90 border border-walnut/15 dark:border-dark-border flex items-center justify-center text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+        aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+        aria-pressed={wishlisted}
+      >
+        <FiHeart className={cn(wishlisted && "fill-cherry text-cherry dark:fill-[#f27a8b] dark:text-[#f27a8b]")} size={18} />
+      </button>
+
+      <Link to={href} className="flex flex-col flex-1 focus-visible:outline-none">
         {/* Image box with tilt on hover and overhanging price tag */}
         <div className="relative aspect-square w-full transition-transform duration-[350ms] ease-out group-hover:-rotate-2 group-hover:scale-[1.02]">
           <div className="relative h-full w-full overflow-hidden rounded-[20px] bg-oat knit dark:bg-dark-surface stitch-photo-frame shadow-xs">
-            {image ? (
+            {resolvedImage ? (
               <img
-                src={image}
+                src={resolvedImage}
                 alt={name}
                 width={500}
                 height={500}
@@ -65,17 +115,6 @@ export const ProductCard = ({ product, className }) => {
                 {(name || "?").slice(0, 1).toUpperCase()}
               </div>
             )}
-
-            {/* Top-left Wishlist Heart (44px tap target) */}
-            <button
-              type="button"
-              onClick={handleWishlistToggle}
-              className="absolute top-2.5 left-2.5 z-20 w-11 h-11 rounded-full bg-cream/90 dark:bg-dark-bg/90 border border-walnut/15 dark:border-dark-border flex items-center justify-center text-light-text-main hover:text-cherry dark:hover:text-[#f27a8b] transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              aria-pressed={wishlisted}
-            >
-              <FiHeart className={cn(wishlisted && "fill-cherry text-cherry dark:fill-[#f27a8b] dark:text-[#f27a8b]")} size={18} />
-            </button>
 
             {/* Favourite / New Badge pill (only when real data) */}
             {(isFeatured || newArrival) && inStock && (

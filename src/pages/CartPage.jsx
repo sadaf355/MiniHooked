@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useCart, useWishlist, useNotification, useSettings } from "../hooks";
 import { Button, EmptyState, PageBanner } from "../components";
 import { FiTrash2, FiShoppingCart, FiArrowRight, FiCheck } from "react-icons/fi";
-import { formatPrice } from "../utils/formatters";
+import { formatPrice, productPath } from "../utils/formatters";
 import { cn } from "../utils/cn";
 
 export const CartPage = () => {
@@ -112,7 +112,7 @@ export const CartPage = () => {
                       <div className="flex-1 min-w-0 space-y-1">
                         <h4 className="font-serif italic font-medium text-base text-light-text-main break-words leading-snug">
                           <Link
-                            to={`/product/${product.productId || product.id}`}
+                            to={productPath(product) || "/shop"}
                             className="hover:text-cherry dark:hover:text-[#f27a8b] transition-colors"
                           >
                             {product.name}
@@ -227,7 +227,7 @@ export const CartPage = () => {
                           <div className="space-y-1 min-w-0">
                             <h4 className="font-serif italic font-medium text-sm md:text-base text-light-text-main line-clamp-1">
                               <Link
-                                to={`/product/${product.productId || product.id}`}
+                                to={productPath(product) || "/shop"}
                                 className="hover:text-cherry dark:hover:text-[#f27a8b] transition-colors"
                               >
                                 {product.name}

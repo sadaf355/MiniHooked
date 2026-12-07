@@ -8,7 +8,7 @@ import { cn } from "../utils/cn";
 
 export const WishlistPage = () => {
   usePageTitle("Wishlist");
-  const { wishlistItems } = useWishlist();
+  const { wishlistItems, loading } = useWishlist();
 
   return (
     <div className="site-container py-8 md:py-12 space-y-8">
@@ -25,7 +25,9 @@ export const WishlistPage = () => {
         }
       />
 
-      {wishlistItems.length === 0 ? (
+      {loading ? (
+        <div className="py-12 text-center text-sm text-light-text-muted">Loading wishlist…</div>
+      ) : wishlistItems.length === 0 ? (
         <EmptyState
           icon={<FiHeart size={40} />}
           title="Your Wishlist is Empty"
@@ -40,7 +42,7 @@ export const WishlistPage = () => {
         <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-[14px] gap-y-[34px] lg:gap-x-6 lg:gap-y-10 items-start">
           {wishlistItems.map((product, idx) => (
             <div
-              key={product.id}
+              key={product.id || product.variantId || idx}
               className={cn(
                 idx % 2 === 1 && "min-[340px]:mt-[26px] md:mt-0 lg:mt-[30px]",
                 idx % 3 === 1 && "md:mt-[30px] lg:mt-0",

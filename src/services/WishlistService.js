@@ -130,8 +130,18 @@ export const WishlistService = {
     }
 
     for (const item of guestItems) {
-      const variantId = item.variantId || item.id;
-      if (!variantId) continue;
+      let variantId =
+        item?.variantId || item?.variants?.[0]?.id || item?.product?.variants?.[0]?.id;
+      const productId = item?.productId || item?.product?.id || item?.id;
+      if (!variantId && productId && productId !== "undefined") {
+        try {
+          const res = await fetch(`${API_BASE}/products/${productId}`).then((r) => r.json());
+          variantId = res?.data?.product?.variants?.[0]?.id;
+        } catch {
+          // Ignore invalid/deleted product during guest merge
+        }
+      }
+      if (!variantId || variantId === "undefined") continue;
       try {
         await WishlistService.addWishlistItem(variantId);
       } catch (err) {

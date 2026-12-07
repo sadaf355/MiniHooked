@@ -10,7 +10,7 @@ import {
   ProductGridSkeleton,
 } from "../components";
 import { FiX, FiSearch } from "react-icons/fi";
-import { formatPrice } from "../utils/formatters";
+import { formatPrice, productPath } from "../utils/formatters";
 import { cn } from "../utils/cn";
 
 export const ShopPage = () => {
@@ -532,7 +532,10 @@ export const ShopPage = () => {
                   return (
                     <div
                       key={p.id}
-                      onClick={() => navigate(`/product/${p.id}`)}
+                      onClick={() => {
+                        const target = productPath(p);
+                        if (target) navigate(target);
+                      }}
                       className="group border-2 border-dashed border-cherry/33 dark:border-dark-border rounded-[26px] p-4 bg-cream dark:bg-dark-surface hover:shadow-md transition-all flex flex-wrap sm:flex-nowrap items-center gap-4 text-left cursor-pointer"
                     >
                       <div className="w-20 h-20 rounded-[16px] overflow-hidden bg-oat knit flex-shrink-0 flex items-center justify-center relative stitch-photo-frame">
