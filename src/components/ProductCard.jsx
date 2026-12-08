@@ -1,14 +1,17 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { FiHeart, FiStar } from "react-icons/fi";
-import { useCart, useWishlist, useNotification } from "../hooks";
+import { useCart, useWishlist, useNotification, useAuth } from "../hooks";
 import { formatPrice, productPath } from "../utils/formatters";
 import { cn } from "../utils/cn";
 
 export const ProductCard = ({ product, className, onRemoveUnavailable }) => {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { showSuccess } = useNotification();
+  const { isAuthenticated } = useAuth();
+  const { showSuccess, showError } = useNotification();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const {
     id,
@@ -63,17 +66,29 @@ export const ProductCard = ({ product, className, onRemoveUnavailable }) => {
     );
   }
 
-  const handleAddToCart = (e) => {
+  const handleAddToCart = async (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (!inStock) return;
-    addToCart(product, 1);
-    showSuccess(`Added "${name}" to your cart!`);
+    if (!isAuthenticated) {
+      showError("Please create an account or sign in to add items to your cart.");
+      navigate("/register", { state: { from: location.pathname + location.search } });
+      return;
+    }
+    const ok = await addToCart(product, 1);
+    if (ok) {
+      showSuccess(`Added "${name}" to your cart!`);
+    }
   };
 
   const handleWishlistToggle = (e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!isAuthenticated) {
+      showError("Please create an account or sign in to save items to your wishlist.");
+      navigate("/register", { state: { from: location.pathname + location.search } });
+      return;
+    }
     toggleWishlist(product);
     showSuccess(
       wishlisted ? `Removed "${name}" from your wishlist.` : `Saved "${name}" to your wishlist!`,

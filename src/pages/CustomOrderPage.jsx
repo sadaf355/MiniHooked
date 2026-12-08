@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth, useCustomer, useNotification, useSettings } from "../hooks";
 import { Button, PageBanner, Input, Dropdown } from "../components";
 import { FiInfo, FiInstagram, FiUploadCloud, FiX, FiRotateCw } from "react-icons/fi";
-import { instagramDmUrl } from "../utils/formatters";
+import { instagramDmUrl, copyInstagramInquiry } from "../utils/formatters";
 import { UploadService } from "../services";
 import { cn } from "../utils/cn";
 
@@ -289,6 +289,12 @@ export const CustomOrderPage = () => {
               href={igDmUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                copyInstagramInquiry(
+                  `Hi! I'd like to ask about a custom crochet order (${productType}).`,
+                  showSuccess,
+                )
+              }
               className="inline-flex items-center justify-center gap-2 w-full rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory px-5 min-h-11 text-sm font-bold transition-colors"
             >
               <FiInstagram size={16} />

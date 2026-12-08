@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useAuth, useOrders, useWishlist, useNotification } from "../hooks";
-import { formatPrice, formatDate, instagramDmUrl } from "../utils/formatters";
+import { formatPrice, formatDate, instagramDmUrl, copyInstagramInquiry } from "../utils/formatters";
 import { useSettings } from "../hooks";
 import { OrderService } from "../services";
 import { PageBanner, ProductCard } from "../components";
@@ -125,6 +125,12 @@ export const CustomerDashboardPage = ({ initialTab = "dashboard" }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     href={instagramDmUrl(settings?.instagram)}
+                    onClick={() =>
+                      copyInstagramInquiry(
+                        `Hi! Here are my order details: Order #${o.id.slice(0, 8).toUpperCase()} · Items: ${(o.items || []).map((i) => `${i.product?.name || "Item"} x ${i.quantity}`).join(", ")} · Total: ${formatPrice(o.total)}`,
+                        showSuccess,
+                      )
+                    }
                   >
                     Message us on Instagram
                   </a>
@@ -384,6 +390,12 @@ export const OrderDetailsPage = () => {
           target="_blank"
           rel="noopener noreferrer"
           href={instagramDmUrl(settings?.instagram)}
+          onClick={() =>
+            copyInstagramInquiry(
+              `Hi! Here are my order details: Order #${order.id.slice(0, 8).toUpperCase()} · Items: ${(order.items || []).map((i) => `${i.product?.name || "Item"} x ${i.quantity}`).join(", ")} · Total: ${formatPrice(order.total)}`,
+              showSuccess,
+            )
+          }
         >
           Message us on Instagram
         </a>

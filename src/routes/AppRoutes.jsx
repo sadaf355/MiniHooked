@@ -104,6 +104,7 @@ const AdminRoute = ({ children }) => {
 // ROUTE GUARD: Guest Only (Redirects authenticated users away from Login/Register)
 const GuestRoute = ({ children }) => {
   const { isAuthenticated, isAdmin, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -114,7 +115,9 @@ const GuestRoute = ({ children }) => {
   }
 
   if (isAuthenticated) {
-    return <Navigate to={isAdmin ? "/admin/dashboard" : "/customer/dashboard"} replace />;
+    const fallback = isAdmin ? "/admin/dashboard" : "/customer/dashboard";
+    const target = isAdmin ? fallback : location.state?.from || fallback;
+    return <Navigate to={target} replace />;
   }
 
   return children;

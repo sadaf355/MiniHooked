@@ -21,7 +21,6 @@ export const LoginPage = () => {
   const storeName = settings?.storeName || "us";
   const navigate = useNavigate();
   const location = useLocation();
-
   const fromPath = location.state?.from || "/customer/dashboard";
 
   const handleLoginSubmit = async (e) => {
@@ -125,7 +124,11 @@ export const LoginPage = () => {
 
       <div className="mt-8 text-center text-xs text-light-text-muted border-t pt-6 dark:border-dark-border font-medium">
         New to {storeName}?{" "}
-        <Link to="/register" className="min-h-11 inline-flex items-center px-1 text-primary hover:underline font-bold">
+        <Link
+          to="/register"
+          state={{ from: location.state?.from }}
+          className="min-h-11 inline-flex items-center px-1 text-primary hover:underline font-bold"
+        >
           Create Account
         </Link>
       </div>
@@ -148,6 +151,8 @@ export const RegisterPage = () => {
   const { settings } = useSettings();
   const storeName = settings?.storeName || "us";
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromPath = location.state?.from || "/customer/dashboard";
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
@@ -194,7 +199,7 @@ export const RegisterPage = () => {
       const res = await register(name, email, password);
       if (res.success) {
         showSuccess("Account created successfully! Welcome to the family.");
-        navigate("/customer/dashboard");
+        navigate(fromPath, { replace: true });
       } else {
         showError(res.message);
       }
@@ -269,7 +274,11 @@ export const RegisterPage = () => {
 
       <div className="mt-8 text-center text-xs text-light-text-muted border-t pt-6 dark:border-dark-border font-medium">
         Already have an account?{" "}
-        <Link to="/login" className="min-h-11 inline-flex items-center px-1 text-primary hover:underline font-bold">
+        <Link
+          to="/login"
+          state={{ from: location.state?.from }}
+          className="min-h-11 inline-flex items-center px-1 text-primary hover:underline font-bold"
+        >
           Sign In
         </Link>
       </div>

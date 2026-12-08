@@ -21,7 +21,13 @@ import {
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
-import { formatPrice, formatDate, instagramDmUrl, productPath } from "../utils/formatters";
+import {
+  formatPrice,
+  formatDate,
+  instagramDmUrl,
+  productPath,
+  copyInstagramInquiry,
+} from "../utils/formatters";
 import { cn } from "../utils/cn";
 import { ReviewService, ProductService } from "../services";
 
@@ -270,6 +276,11 @@ export const ProductPage = () => {
 
   const handleAddToCart = async () => {
     if (!inStock) return;
+    if (!isAuthenticated) {
+      showError("Please create an account or sign in to add items to your cart.");
+      navigate("/register", { state: { from: productPath(product) || `/product/${id}` } });
+      return;
+    }
     setIsAdding(true);
     try {
       const ok = await addToCart(product, quantity, activeVariant);
@@ -282,6 +293,11 @@ export const ProductPage = () => {
   };
 
   const handleWishlist = () => {
+    if (!isAuthenticated) {
+      showError("Please create an account or sign in to save items to your wishlist.");
+      navigate("/register", { state: { from: productPath(product) || `/product/${id}` } });
+      return;
+    }
     toggleWishlist(product);
     showSuccess(
       liked ? `Removed "${product.name}" from wishlist.` : `Saved "${product.name}" to wishlist.`,
@@ -289,6 +305,14 @@ export const ProductPage = () => {
   };
 
   const igDmUrl = instagramDmUrl(settings?.instagram);
+  const igProductMessage = [
+    `Hi! I'm interested in "${product.name}" (${formatPrice(activePrice)})`,
+    isMeaningfulOption(selectedColor, ["default", "standard"]) ? `Colour: ${selectedColor}` : "",
+    isMeaningfulOption(selectedSize, ["default", "standard"]) ? `Size: ${selectedSize}` : "",
+    typeof window !== "undefined" ? `Link: ${window.location.href}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   // Real data-driven detail rows (hide any row with no real data)
   const dimensionParts = [
@@ -716,15 +740,21 @@ export const ProductPage = () => {
 
             {/* Instagram DM Outline Button (only if handle is set in Settings) */}
             {igDmUrl && (
-              <a
-                href={igDmUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full min-h-11 rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-bold transition-colors"
-              >
-                <FiInstagram size={18} />
-                <span>Message us on Instagram</span>
-              </a>
+              <div className="space-y-1.5">
+                <a
+                  href={igDmUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => copyInstagramInquiry(igProductMessage, showSuccess)}
+                  className="w-full min-h-11 rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-bold transition-colors"
+                >
+                  <FiInstagram size={18} />
+                  <span>Message us on Instagram</span>
+                </a>
+                <p className="text-[11px] text-light-text-muted text-center">
+                  Product name &amp; link are copied automatically so you can paste them in DM.
+                </p>
+              </div>
             )}
           </div>
         </div>

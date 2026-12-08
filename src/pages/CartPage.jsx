@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { Link } from "react-router-dom";
-import { useCart, useWishlist, useNotification, useSettings } from "../hooks";
+import { Link, useNavigate } from "react-router-dom";
+import { useCart, useWishlist, useNotification, useSettings, useAuth } from "../hooks";
 import { Button, EmptyState, PageBanner } from "../components";
 import { FiTrash2, FiShoppingCart, FiArrowRight, FiCheck } from "react-icons/fi";
 import { formatPrice, productPath } from "../utils/formatters";
@@ -13,7 +13,9 @@ export const CartPage = () => {
   const { settings } = useSettings();
 
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const { isAuthenticated } = useAuth();
   const { showSuccess, showError } = useNotification();
+  const navigate = useNavigate();
 
   // Coupon states
   const [couponCode, setCouponCode] = useState("");
@@ -162,14 +164,19 @@ export const CartPage = () => {
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            if (!isAuthenticated) {
+                              showError("Please create an account or sign in to save items to your wishlist.");
+                              navigate("/register", { state: { from: "/cart" } });
+                              return;
+                            }
                             toggleWishlist({
                               ...product,
                               id: product.productId || product.id,
                               productId: product.productId || product.id,
                               variants: [{ id: product.variantId || product.id }],
-                            })
-                          }
+                            });
+                          }}
                           className="min-h-11 px-2 text-xs font-bold text-cherry dark:text-[#f27a8b] hover:underline cursor-pointer"
                         >
                           {liked ? "Saved" : "Save"}
@@ -245,14 +252,19 @@ export const CartPage = () => {
                             {/* Wishlist Link */}
                             <button
                               type="button"
-                              onClick={() =>
+                              onClick={() => {
+                                if (!isAuthenticated) {
+                                  showError("Please create an account or sign in to save items to your wishlist.");
+                                  navigate("/register", { state: { from: "/cart" } });
+                                  return;
+                                }
                                 toggleWishlist({
                                   ...product,
                                   id: product.productId || product.id,
                                   productId: product.productId || product.id,
                                   variants: [{ id: product.variantId || product.id }],
-                                })
-                              }
+                                });
+                              }}
                               className="min-h-11 block text-xs font-bold text-cherry dark:text-[#f27a8b] hover:underline cursor-pointer text-left"
                             >
                               {liked ? "Saved in Wishlist" : "Move to Wishlist"}

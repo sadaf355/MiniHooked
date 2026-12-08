@@ -71,54 +71,27 @@ export const CartProvider = ({ children }) => {
   }, [isAuthenticated]);
 
   const addToCart = async (product, quantity = 1, selectedVariant = null) => {
+    const token = localStorage.getItem("minihooked_token");
+    if (!token) {
+      return false;
+    }
     const variant = selectedVariant || product?.variants?.[0];
     const variantId = variant?.id || product?.variantId || product?.id;
-    const token = localStorage.getItem("minihooked_token");
-    if (token) {
-      try {
-        const cart = await CartService.addCartItem(variantId, quantity);
-        if (cart) {
-          setCartItems(cart.items.map(normalizeCartItem));
-          setCartDetails({
-            subtotal: cart.subtotal,
-            shippingCharge: cart.shippingCharge,
-            tax: cart.tax,
-            total: cart.total,
-          });
-        }
-        return true;
-      } catch (err) {
-        showError(err.message || "Failed to add item to bag.");
-        return false;
+    try {
+      const cart = await CartService.addCartItem(variantId, quantity);
+      if (cart) {
+        setCartItems(cart.items.map(normalizeCartItem));
+        setCartDetails({
+          subtotal: cart.subtotal,
+          shippingCharge: cart.shippingCharge,
+          tax: cart.tax,
+          total: cart.total,
+        });
       }
-    } else {
-      // Guest local storage fallback
-      const existing = cartItems.find(
-        (item) => (item.variantId || item.product?.id) === variantId,
-      );
-      const guestProduct = {
-        ...product,
-        id: variantId,
-        productId: product?.productId || product?.id,
-        variantId,
-        price: variant?.price ?? product?.price ?? 0,
-        color: variant?.color || product?.colors?.[0] || "Default",
-        size: variant?.size || product?.sizes?.[0] || "Standard",
-        variants: variant ? [variant] : product?.variants,
-      };
-      let updated;
-      if (existing) {
-        updated = cartItems.map((item) =>
-          (item.variantId || item.product?.id) === variantId
-            ? { ...item, quantity: item.quantity + quantity }
-            : item,
-        );
-      } else {
-        updated = [...cartItems, { product: guestProduct, variantId, quantity }];
-      }
-      setCartItems(updated);
-      CartService.saveGuestCart(updated);
       return true;
+    } catch (err) {
+      showError(err.message || "Failed to add item to bag.");
+      return false;
     }
   };
 

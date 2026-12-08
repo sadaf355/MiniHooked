@@ -228,30 +228,22 @@ export const WishlistProvider = ({ children }) => {
         console.error("Failed to toggle wishlist item:", err);
       }
     } else {
+      // Guests cannot add new items; allow removing any stale cached entry only.
       const exists = rawWishlistItems.some(
         (item) =>
           (productId && (item.productId === productId || item.id === productId)) ||
           (variantId && item.variantId === variantId) ||
           item === product,
       );
-      let updated;
-      if (exists) {
-        updated = rawWishlistItems.filter(
-          (item) =>
-            !(
-              (productId && (item.productId === productId || item.id === productId)) ||
-              (variantId && item.variantId === variantId) ||
-              item === product
-            ),
-        );
-      } else {
-        const normalizedNew = normalizeWishlistItem({
-          ...product,
-          productId: productId || product.id,
-          variantId,
-        });
-        updated = normalizedNew ? [...rawWishlistItems, normalizedNew] : rawWishlistItems;
-      }
+      if (!exists) return;
+      const updated = rawWishlistItems.filter(
+        (item) =>
+          !(
+            (productId && (item.productId === productId || item.id === productId)) ||
+            (variantId && item.variantId === variantId) ||
+            item === product
+          ),
+      );
       setRawWishlistItems(updated);
       WishlistService.saveGuestWishlist(updated);
     }

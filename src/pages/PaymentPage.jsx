@@ -5,7 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { API_BASE } from "../config/api";
 import { OrderService } from "../services/OrderService";
 import { UploadService } from "../services/UploadService";
-import { formatPrice, instagramDmUrl } from "../utils/formatters";
+import { formatPrice, instagramDmUrl, copyInstagramInquiry } from "../utils/formatters";
 import { useNotification } from "../hooks";
 export default function PaymentPage() {
   const { id } = useParams(),
@@ -199,6 +199,12 @@ export default function PaymentPage() {
             href={igDmUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              copyInstagramInquiry(
+                `Hi! I have a question about Order #${id.slice(0, 8).toUpperCase()} (${formatPrice(order.total)}).`,
+                showSuccess,
+              )
+            }
             className="inline-flex items-center justify-center gap-2 shrink-0 rounded-full border-2 border-walnut dark:border-dark-border text-light-text-main hover:bg-walnut hover:text-ivory px-5 min-h-11 text-sm font-bold transition-colors"
           >
             <FiInstagram size={16} />

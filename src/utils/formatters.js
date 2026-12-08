@@ -178,3 +178,19 @@ export async function copyTextToClipboard(text) {
   }
   return false;
 }
+
+/**
+ * Copies a formatted reference inquiry message to clipboard before opening Instagram DM
+ * (since Meta ig.me/m/ links ignore query text parameters).
+ * @param {string} message
+ * @param {(msg: string) => void} [onCopied]
+ * @returns {Promise<boolean>}
+ */
+export async function copyInstagramInquiry(message, onCopied) {
+  if (!message) return false;
+  const ok = await copyTextToClipboard(message);
+  if (ok && typeof onCopied === "function") {
+    onCopied("Message copied! Paste it into the Instagram chat.");
+  }
+  return ok;
+}

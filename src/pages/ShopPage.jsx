@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useProducts, useCart, useNotification, useSettings } from "../hooks";
+import { useProducts, useCart, useNotification, useSettings, useAuth } from "../hooks";
 import {
   ProductCard,
   PageBanner,
@@ -17,7 +17,8 @@ export const ShopPage = () => {
   usePageTitle("Shop");
   const { products, categories, loading } = useProducts();
   const { addToCart } = useCart();
-  const { showSuccess } = useNotification();
+  const { isAuthenticated } = useAuth();
+  const { showSuccess, showError } = useNotification();
   const { settings } = useSettings();
   const location = useLocation();
   const navigate = useNavigate();
@@ -99,6 +100,11 @@ export const ShopPage = () => {
   const handleAddToCart = async (e, product) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!isAuthenticated) {
+      showError("Please create an account or sign in to add items to your cart.");
+      navigate("/register", { state: { from: location.pathname + location.search } });
+      return;
+    }
     const ok = await addToCart(product, 1);
     if (ok) showSuccess(`Added "${product.name}" to cart.`);
   };
