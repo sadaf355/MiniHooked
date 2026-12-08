@@ -35,7 +35,6 @@ export const ShopPage = () => {
   const [selectedAvailability, setSelectedAvailability] = useState([]);
   const [selectedRatings, setSelectedRatings] = useState([]);
   const [selectedMaterials, setSelectedMaterials] = useState([]);
-  const [selectedColors, setSelectedColors] = useState([]);
   const [isGrid, setIsGrid] = useState(true);
 
   useEffect(() => {
@@ -49,17 +48,6 @@ export const ShopPage = () => {
     }
   }, [location.search]);
 
-  // Swatch filter constants (using palette tokens, no leftover old hex tokens)
-  const colors = [
-    { name: "Cherry", hex: "var(--color-cherry)" },
-    { name: "Blush", hex: "var(--color-blush)" },
-    { name: "Soft Pink", hex: "var(--color-blush-soft)" },
-    { name: "Oatmeal", hex: "var(--color-oat)" },
-    { name: "Ivory", hex: "var(--color-ivory)" },
-    { name: "Cream", hex: "var(--color-cream)" },
-    { name: "Walnut", hex: "var(--color-walnut)" },
-  ];
-
   const materials = ["Cotton Yarn", "Velvet Yarn", "Acrylic Yarn", "Organic Wool"];
 
   // Reset all filters
@@ -69,7 +57,6 @@ export const ShopPage = () => {
     setSelectedAvailability([]);
     setSelectedRatings([]);
     setSelectedMaterials([]);
-    setSelectedColors([]);
     setSearchQuery("");
   };
 
@@ -88,12 +75,6 @@ export const ShopPage = () => {
   const handleMaterialToggle = (mat) => {
     setSelectedMaterials((prev) =>
       prev.includes(mat) ? prev.filter((m) => m !== mat) : [...prev, mat],
-    );
-  };
-
-  const handleColorToggle = (col) => {
-    setSelectedColors((prev) =>
-      prev.includes(col) ? prev.filter((c) => c !== col) : [...prev, col],
     );
   };
 
@@ -158,24 +139,13 @@ export const ShopPage = () => {
             p.description?.toLowerCase().includes(m.toLowerCase()),
         );
 
-      // 7. Colors
-      const matchesColor =
-        selectedColors.length === 0 ||
-        selectedColors.some(
-          (col) =>
-            p.colors?.some((c) => c.toLowerCase().includes(col.toLowerCase())) ||
-            p.description?.toLowerCase().includes(col.toLowerCase()) ||
-            p.name?.toLowerCase().includes(col.toLowerCase()),
-        );
-
       return (
         matchesSearch &&
         matchesCat &&
         matchesPrice &&
         matchesAvailability &&
         matchesRating &&
-        matchesMaterial &&
-        matchesColor
+        matchesMaterial
       );
     });
   }, [
@@ -186,7 +156,6 @@ export const ShopPage = () => {
     selectedAvailability,
     selectedRatings,
     selectedMaterials,
-    selectedColors,
   ]);
 
   // Sorting logic
@@ -213,42 +182,6 @@ export const ShopPage = () => {
             : `${products.length} handmade pieces across ${categories.length} collections.`
         }
       />
-
-      {/* Category Pill Switcher */}
-      {categories.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            className={cn(
-              "min-h-11 px-[22px] py-2 rounded-full font-bold text-[15px] border-2 transition-colors cursor-pointer",
-              selectedCategory === "all"
-                ? "bg-cherry text-ivory border-cherry"
-                : "border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry",
-            )}
-          >
-            All
-          </button>
-          {categories.map((cat) => {
-            const active = selectedCategory === cat.slug;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.slug)}
-                className={cn(
-                  "min-h-11 px-[22px] py-2 rounded-full font-bold text-[15px] border-2 transition-colors cursor-pointer",
-                  active
-                    ? "bg-cherry text-ivory border-cherry"
-                    : "border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry",
-                )}
-              >
-                {cat.name}
-              </button>
-            );
-          })}
-        </div>
-      )}
 
       {/* Main double-column workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -398,33 +331,6 @@ export const ShopPage = () => {
                     <span>{mat}</span>
                   </label>
                 ))}
-              </div>
-            </div>
-
-            {/* Colors dots */}
-            <div className="border-t pt-4 dark:border-dark-border space-y-3">
-              <strong className="block text-[10px] uppercase tracking-wider text-light-text-muted font-bold">
-                Color
-              </strong>
-              <div className="flex flex-wrap gap-2.5">
-                {colors.map((c) => {
-                  const active = selectedColors.includes(c.name);
-                  return (
-                    <button
-                      key={c.name}
-                      onClick={() => handleColorToggle(c.name)}
-                      className={cn(
-                        "w-11 h-11 rounded-full border cursor-pointer hover:scale-105 transition-transform flex items-center justify-center relative",
-                        active ? "border-primary scale-105 shadow-xs" : "border-light-border",
-                      )}
-                      style={{ backgroundColor: c.hex }}
-                      title={c.name}
-                      aria-label={`Filter by ${c.name}`}
-                    >
-                      {active && <span className="w-2 h-2 rounded-full bg-light-text-main" />}
-                    </button>
-                  );
-                })}
               </div>
             </div>
 

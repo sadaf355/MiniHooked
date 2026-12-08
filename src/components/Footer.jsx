@@ -23,12 +23,15 @@ export const Footer = () => {
   return (
     <footer className="relative bg-cherry-deep text-ivory text-center pt-[60px] sm:pt-[70px] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-[70px]">
       <div className="site-container">
-        {/* Huge editorial italic Lora wordmark */}
+        {/* Brand emblem + Huge editorial italic Lora wordmark */}
         <Link
           to="/"
-          className="inline-block font-serif italic font-medium text-[clamp(54px,12vw,150px)] leading-[0.95] tracking-[-0.04em] text-ivory hover:text-blush-soft transition-colors"
+          className="inline-flex flex-col items-center gap-2 font-serif italic font-medium text-[clamp(54px,12vw,150px)] leading-[0.95] tracking-[-0.04em] text-ivory hover:text-blush-soft transition-colors"
         >
-          {storeName}
+          <span className="inline-flex items-center justify-center rounded-full bg-ivory/95 p-2.5 shadow-sm">
+            <img src="/logo-mark.png" alt="" aria-hidden="true" className="w-11 h-11 sm:w-14 sm:h-14 object-contain" />
+          </span>
+          <span>{storeName}</span>
         </Link>
 
         {tagline && (

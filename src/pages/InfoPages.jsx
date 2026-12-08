@@ -56,17 +56,17 @@ export const AboutPage = () => {
       )}
 
       {highlights.length > 0 && (
-        <div className="pt-8 border-t-2 border-dashed border-cherry/25 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="pt-8 border-t-2 border-dashed border-cherry/25 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {highlights.map((item, idx) => (
             <div
               key={idx}
-              className="p-7 border-2 border-dashed border-cherry/33 bg-cream rounded-[26px] dark:bg-dark-surface dark:border-dark-border"
+              className="p-5 border-2 border-dashed border-cherry/33 bg-cream rounded-[22px] dark:bg-dark-surface dark:border-dark-border"
             >
-              <span className="text-2xl block mb-3">{item.icon}</span>
-              <h4 className="font-serif font-bold text-[20px] text-light-text-main mb-2">
+              <span className="text-xl block mb-2">{item.icon}</span>
+              <h4 className="font-serif font-bold text-[17px] text-light-text-main mb-1.5">
                 {item.title}
               </h4>
-              <p className="text-[16px] text-light-text-muted leading-relaxed">{item.desc}</p>
+              <p className="text-[14px] text-light-text-muted leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>

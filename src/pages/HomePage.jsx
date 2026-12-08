@@ -3,10 +3,8 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiArrowRight, FiInstagram } from "react-icons/fi";
 import {
-  ProductCard,
   CategoryTile,
   StitchDivider,
-  ProductGridSkeleton,
   CategoryGridSkeleton,
 } from "../components";
 import { fadeUpInView } from "../animations";
@@ -20,7 +18,6 @@ export const HomePage = () => {
   const { settings } = useSettings();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [slideRatios, setSlideRatios] = useState({});
-  const [selectedCategory, setSelectedCategory] = useState("all");
   const heroImgRef = useRef(null);
 
   const heroSlides = settings?.heroSlides || [];
@@ -72,19 +69,6 @@ export const HomePage = () => {
     });
     return counts;
   }, [categories, products]);
-
-  const featured = products.filter((p) => p.isFeatured);
-  const flaggedNew = products.filter((p) => p.isNew);
-  const defaultShowcase = featured.length ? featured : flaggedNew.length ? flaggedNew : products;
-
-  const shownProducts = useMemo(() => {
-    if (selectedCategory === "all") {
-      return defaultShowcase.slice(0, 8);
-    }
-    return products
-      .filter((p) => p.categorySlug === selectedCategory || p.category === selectedCategory)
-      .slice(0, 8);
-  }, [selectedCategory, defaultShowcase, products]);
 
   const heroPills = highlights.slice(0, 3);
   const slide = heroSlides[currentSlide];
@@ -329,82 +313,7 @@ export const HomePage = () => {
 
       <StitchDivider />
 
-      {/* C. PRODUCTS SHOWCASE on cream (#FFF8EE) */}
-      {(loading || products.length > 0) && (
-        <section className="site-section w-full bg-bg-soft dark:bg-dark-surface/60">
-          <motion.div {...fadeUpInView} className="site-container">
-            <div className="text-center max-w-2xl mx-auto mb-8">
-              <h2 className="font-serif font-bold text-light-text-main">
-                {featured.length ? "Customer" : "Fresh off the"}{" "}
-                <span className="it">{featured.length ? "favourites" : "hook"}</span>
-              </h2>
-            </div>
-
-            {/* Category filter pills */}
-            {categories.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-2.5 mb-12">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory("all")}
-                  className={cn(
-                    "min-h-11 px-[22px] py-2 rounded-full font-bold text-[15px] transition-colors cursor-pointer border-2",
-                    selectedCategory === "all"
-                      ? "bg-cherry text-ivory border-cherry"
-                      : "border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry",
-                  )}
-                >
-                  All
-                </button>
-                {categories.map((cat) => {
-                  const key = cat.slug || cat.name;
-                  const active = selectedCategory === key;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setSelectedCategory(key)}
-                      className={cn(
-                        "min-h-11 px-[22px] py-2 rounded-full font-bold text-[15px] transition-colors cursor-pointer border-2",
-                        active
-                          ? "bg-cherry text-ivory border-cherry"
-                          : "border-dashed border-walnut dark:border-dark-border text-light-text-main hover:border-cherry",
-                      )}
-                    >
-                      {cat.name}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {loading ? (
-              <ProductGridSkeleton count={4} />
-            ) : (
-              <div className="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-4 gap-x-[14px] gap-y-[34px] lg:gap-x-6 lg:gap-y-10 items-start">
-                {shownProducts.map((product, idx) => (
-                  <div
-                    key={product.id}
-                    className={cn(idx % 2 === 1 && "min-[340px]:mt-[26px] lg:mt-[30px]")}
-                  >
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-12 text-center">
-              <Link
-                to="/shop"
-                className="inline-flex items-center justify-center gap-2 min-h-12 px-[30px] py-[14px] rounded-full border-2 border-walnut dark:border-dark-border font-bold text-[17px] text-light-text-main hover:bg-walnut hover:text-ivory dark:hover:bg-ivory dark:hover:text-walnut transition-all"
-              >
-                Shop all pieces <FiArrowRight size={17} />
-              </Link>
-            </div>
-          </motion.div>
-        </section>
-      )}
-
-      {/* D. STORY SECTION on blush (#F2B8C0) + 4-step order timeline */}
+      {/* C. STORY SECTION on blush (#F2B8C0) + 4-step order timeline */}
       {story && (
         <section className="site-section w-full bg-blush dark:bg-dark-surface text-walnut dark:text-dark-text-main">
           <motion.div {...fadeUpInView} className="site-container">

@@ -19,6 +19,7 @@ export const StitchThread = () => {
   const location = useLocation();
   const [docHeight, setDocHeight] = useState(1200);
   const [enabled, setEnabled] = useState(false);
+  const wrapperRef = useRef(null);
   const pathRef = useRef(null);
   const ballRef = useRef(null);
   const rafRef = useRef(null);
@@ -44,9 +45,9 @@ export const StitchThread = () => {
     if (!enabled) return undefined;
 
     const measure = () => {
+      const container = wrapperRef.current?.parentElement;
       const h = Math.max(
-        document.documentElement.scrollHeight,
-        document.body.scrollHeight,
+        container ? container.offsetHeight : 0,
         window.innerHeight,
       );
       setDocHeight((prev) => (Math.abs(prev - h) > 2 ? h : prev));
@@ -54,7 +55,9 @@ export const StitchThread = () => {
 
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(document.body);
+    if (wrapperRef.current?.parentElement) {
+      ro.observe(wrapperRef.current.parentElement);
+    }
     window.addEventListener("resize", measure, { passive: true });
     return () => {
       ro.disconnect();
@@ -75,8 +78,7 @@ export const StitchThread = () => {
       if (!totalLength) return;
 
       const totalHeight = Math.max(
-        document.documentElement.scrollHeight,
-        document.body.scrollHeight,
+        wrapperRef.current?.parentElement?.offsetHeight || 0,
         window.innerHeight,
       );
       const p = Math.min(1, Math.max(0, (window.scrollY + window.innerHeight * 0.55) / totalHeight));
@@ -109,48 +111,53 @@ export const StitchThread = () => {
   const d = buildWavyPath(docHeight);
 
   return (
-    <svg
+    <div
+      ref={wrapperRef}
       data-stitch-thread="true"
       aria-hidden="true"
-      width="64"
-      height={docHeight}
-      viewBox={`0 0 64 ${docHeight}`}
-      className="pointer-events-none absolute top-0 left-0 z-[45] overflow-visible"
+      className="pointer-events-none absolute inset-0 z-[45] overflow-hidden"
     >
-      <path
-        ref={pathRef}
-        d={d}
-        fill="none"
-        stroke="var(--color-cherry)"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <g ref={ballRef} transform="translate(30, 0)">
-        <circle cx="0" cy="0" r="15" fill="var(--color-cherry)" />
+      <svg
+        width="64"
+        height={docHeight}
+        viewBox={`0 0 64 ${docHeight}`}
+        className="block overflow-visible"
+      >
         <path
-          d="M-10.5 -3.5 C-4 -7.5, 4 -7.5, 10 -2.5"
+          ref={pathRef}
+          d={d}
           fill="none"
-          stroke="var(--color-ivory)"
-          strokeWidth="1.9"
+          stroke="var(--color-cherry)"
+          strokeWidth="3.2"
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <path
-          d="M-11.5 2.5 C-4 -1.5, 5 0, 11 4.5"
-          fill="none"
-          stroke="var(--color-ivory)"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-        />
-        <path
-          d="M-5.5 10.5 C-2 3, 2.5 -3, 6.5 -10.5"
-          fill="none"
-          stroke="var(--color-ivory)"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-        />
-      </g>
-    </svg>
+        <g ref={ballRef} transform="translate(30, 0)">
+          <circle cx="0" cy="0" r="15" fill="var(--color-cherry)" />
+          <path
+            d="M-10.5 -3.5 C-4 -7.5, 4 -7.5, 10 -2.5"
+            fill="none"
+            stroke="var(--color-ivory)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-11.5 2.5 C-4 -1.5, 5 0, 11 4.5"
+            fill="none"
+            stroke="var(--color-ivory)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-5.5 10.5 C-2 3, 2.5 -3, 6.5 -10.5"
+            fill="none"
+            stroke="var(--color-ivory)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+        </g>
+      </svg>
+    </div>
   );
 };
 
