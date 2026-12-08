@@ -49,6 +49,19 @@ const authLimiter = rateLimit({
   skip: () => env.NODE_ENV === "development",
 });
 
+// Strict rate limit for public custom-order reference photo uploads
+export const customOrderUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  message: {
+    success: false,
+    message: "Too many image uploads. Please wait a few minutes and try again.",
+    errors: [],
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 export const setupSecurityMiddlewares = (app) => {
   // Apply Helmet to set security HTTP headers
   app.use(helmet());

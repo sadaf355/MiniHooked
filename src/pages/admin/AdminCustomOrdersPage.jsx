@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { useCustomer, useNotification } from "../../hooks";
 import { Badge, Button, Modal, Input } from "../../components";
-import { FiEye, FiArrowDown, FiSearch, FiCheck, FiX, FiPhone } from "react-icons/fi";
+import { FiEye, FiArrowDown, FiSearch, FiCheck, FiX, FiPhone, FiDownload, FiExternalLink } from "react-icons/fi";
 import {
   formatPrice,
   formatDate,
@@ -9,6 +9,13 @@ import {
   copyTextToClipboard,
 } from "../../utils/formatters";
 import { cn } from "../../utils/cn";
+
+const toDownloadUrl = (url = "") => {
+  if (url.includes("res.cloudinary.com/") && url.includes("/upload/") && !url.includes("/upload/fl_attachment")) {
+    return url.replace("/upload/", "/upload/fl_attachment/");
+  }
+  return url;
+};
 
 export const AdminCustomOrdersPage = () => {
   const { customOrders, updateCustomOrderStatus } = useCustomer();
@@ -314,16 +321,20 @@ export const AdminCustomOrdersPage = () => {
                     <td className="p-4">
                       <div className="flex gap-1.5 items-center">
                         {req.referenceImage ? (
-                          <img
-                            src={req.referenceImage}
-                            alt="Customer reference"
-                            className="w-8 h-8 rounded-lg object-cover border border-light-border"
-                          />
-                        ) : (
-                          <span className="w-8 h-8 rounded-lg bg-bg-soft grid place-items-center text-xs">
-                            —
-                          </span>
-                        )}
+                          <a
+                            href={req.referenceImage}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open full reference image"
+                            className="inline-block shrink-0"
+                          >
+                            <img
+                              src={req.referenceImage}
+                              alt="Customer reference"
+                              className="w-10 h-10 rounded-xl object-cover border-2 border-dashed border-cherry/40 dark:border-dark-border hover:scale-105 transition-transform"
+                            />
+                          </a>
+                        ) : null}
                       </div>
                     </td>
 
@@ -421,6 +432,50 @@ export const AdminCustomOrdersPage = () => {
                 "{selectedReq.description || "No description provided."}"
               </div>
             </div>
+
+            {selectedReq.referenceImage && (
+              <div className="space-y-2">
+                <strong className="block text-light-text-muted uppercase text-[9px]">
+                  Reference photo
+                </strong>
+                <div className="flex flex-wrap items-center gap-4">
+                  <a
+                    href={selectedReq.referenceImage}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block shrink-0"
+                    title="Open full image in a new tab"
+                  >
+                    <img
+                      src={selectedReq.referenceImage}
+                      alt="Customer reference"
+                      className="w-24 h-24 rounded-2xl object-cover border-2 border-dashed border-cherry/40 dark:border-dark-border hover:scale-[1.03] transition-transform"
+                    />
+                  </a>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={selectedReq.referenceImage}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-2 border-walnut/20 dark:border-dark-border text-light-text-main text-xs font-bold hover:border-cherry"
+                    >
+                      <FiExternalLink size={13} />
+                      <span>Open full image</span>
+                    </a>
+                    <a
+                      href={toDownloadUrl(selectedReq.referenceImage)}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-blush-soft text-walnut dark:bg-dark-bg dark:text-[#f5ebdd] text-xs font-bold hover:underline"
+                    >
+                      <FiDownload size={13} />
+                      <span>Download image</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {selectedReq.quotedPrice && (
               <div className="p-4 border border-cherry/25 rounded-2xl bg-blush-soft/60 dark:bg-dark-bg text-xs space-y-2">

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import env from "../config/env.js";
 
 // Base validation patterns
 const idPattern = z.string().min(1, "Identifier ID is required.");
@@ -148,7 +149,23 @@ export const customOrderSchema = z.object({
     deadline: z.string().optional(),
     yarnColors: z.union([z.array(z.string()), z.string()]).optional(),
     preferredColors: z.union([z.array(z.string()), z.string()]).optional(),
-    referenceImage: z.string().optional().nullable(),
+    referenceImage: z
+      .string()
+      .optional()
+      .nullable()
+      .refine(
+        (val) => {
+          if (!val || !val.trim()) return true;
+          const trimmed = val.trim();
+          const cloudName = env.CLOUDINARY_CLOUD_NAME;
+          if (!cloudName) return false;
+          const allowedPrefix = `https://res.cloudinary.com/${cloudName}/`;
+          return trimmed.startsWith(allowedPrefix);
+        },
+        {
+          message: "Reference image must be an uploaded store image URL.",
+        },
+      ),
   }),
 });
 

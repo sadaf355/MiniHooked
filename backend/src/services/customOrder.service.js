@@ -48,7 +48,15 @@ export const getCustomRequests = async (filters = {}, userId = null) => {
  * Service: Submit new custom request
  */
 export const addCustomRequest = async (userId, requestData) => {
-  const { description, preferredColors, yarnColors, budget, deadline, productType } = requestData;
+  const {
+    description,
+    preferredColors,
+    yarnColors,
+    budget,
+    deadline,
+    productType,
+    referenceImage,
+  } = requestData;
 
   const rawColors = preferredColors || yarnColors || [];
   const colorsArray = Array.isArray(rawColors)
@@ -71,6 +79,7 @@ export const addCustomRequest = async (userId, requestData) => {
   const request = await prisma.customOrderRequest.create({
     data: {
       userId,
+      referenceImage: referenceImage?.trim() || null,
       description: descText,
       preferredColors: colorsArray,
       budget: budgetNum,

@@ -52,7 +52,10 @@ export const globalErrorHandler = (err, req, res, next) => {
 
   // 4. Trap Multer File Upload Errors
   if (err.code === "LIMIT_FILE_SIZE") {
-    return sendError(res, "File exceeds size limits. Maximum allowed is 5MB.", [], 400);
+    return sendError(res, "File exceeds size limits. Maximum allowed is 5MB.", [], 413);
+  }
+  if (err.name === "MulterError") {
+    return sendError(res, err.message || "Invalid file upload.", [], 400);
   }
 
   // 5. Handle Custom AppError Operational failures

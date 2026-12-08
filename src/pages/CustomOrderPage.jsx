@@ -1,10 +1,88 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useNavigate } from "react-router-dom";
 import { useAuth, useCustomer, useNotification, useSettings } from "../hooks";
 import { Button, PageBanner, Input, Dropdown } from "../components";
-import { FiInfo, FiInstagram } from "react-icons/fi";
+import { FiInfo, FiInstagram, FiUploadCloud, FiX, FiRotateCw } from "react-icons/fi";
 import { instagramDmUrl } from "../utils/formatters";
+import { UploadService } from "../services";
+import { cn } from "../utils/cn";
+
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_LONG_SIDE_PX = 2000;
+
+async function resizeImageIfNeeded(file) {
+  let bitmap = null;
+  let objectUrl = "";
+  try {
+    if (typeof createImageBitmap === "function") {
+      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    }
+  } catch {
+    bitmap = null;
+  }
+
+  let width = bitmap?.width || 0;
+  let height = bitmap?.height || 0;
+  let imgEl = null;
+
+  if (!bitmap) {
+    try {
+      objectUrl = URL.createObjectURL(file);
+      imgEl = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = objectUrl;
+      });
+      width = imgEl.naturalWidth;
+      height = imgEl.naturalHeight;
+    } catch {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      return file;
+    }
+  }
+
+  const longSide = Math.max(width, height);
+  if (!longSide || longSide <= MAX_LONG_SIDE_PX) {
+    bitmap?.close?.();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    return file;
+  }
+
+  const scale = MAX_LONG_SIDE_PX / longSide;
+  const targetWidth = Math.round(width * scale);
+  const targetHeight = Math.round(height * scale);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    bitmap?.close?.();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    return file;
+  }
+
+  ctx.drawImage(bitmap || imgEl, 0, 0, targetWidth, targetHeight);
+  bitmap?.close?.();
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+
+  const outputMime =
+    file.type === "image/webp" ? "image/webp" : file.type === "image/png" ? "image/png" : "image/jpeg";
+
+  let blob = await new Promise((resolve) => canvas.toBlob(resolve, outputMime, 0.85));
+  if (outputMime === "image/png" && blob && blob.size > MAX_IMAGE_BYTES) {
+    blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  }
+  if (!blob) return file;
+
+  const finalType = blob.type || outputMime;
+  const ext = finalType === "image/webp" ? "webp" : finalType === "image/png" ? "png" : "jpg";
+  const baseName = (file.name || "reference").replace(/\.[^.]+$/, "");
+  return new File([blob], `${baseName}.${ext}`, { type: finalType });
+}
 
 export const CustomOrderPage = () => {
   usePageTitle("Custom orders");
@@ -22,10 +100,92 @@ export const CustomOrderPage = () => {
   const [budget, setBudget] = useState("");
   const [deadline, setDeadline] = useState("");
   const [referenceUrl, setReferenceUrl] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [uploadStatus, setUploadStatus] = useState("idle");
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef(null);
+  const uploadSeqRef = useRef(0);
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user?.name && !name) setName(user.name);
+    if (user?.email && !email) setEmail(user.email);
+  }, [user, name, email]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const handleRemoveImage = () => {
+    uploadSeqRef.current += 1;
+    setSelectedFile(null);
+    setPreviewUrl("");
+    setReferenceUrl("");
+    setUploadStatus("idle");
+    setUploadProgress(0);
+    setUploadError("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const startUpload = async (file) => {
+    const seq = ++uploadSeqRef.current;
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setReferenceUrl("");
+    setUploadStatus("uploading");
+    setUploadProgress(0);
+    setUploadError("");
+
+    try {
+      const preparedFile = await resizeImageIfNeeded(file);
+      if (uploadSeqRef.current !== seq) return;
+      const url = await UploadService.uploadCustomOrderImage(preparedFile, (pct) => {
+        if (uploadSeqRef.current === seq) setUploadProgress(pct);
+      });
+      if (uploadSeqRef.current !== seq) return;
+      setReferenceUrl(url);
+      setUploadProgress(100);
+      setUploadStatus("uploaded");
+    } catch (err) {
+      if (uploadSeqRef.current !== seq) return;
+      setUploadStatus("error");
+      setUploadError(err.message || "Could not upload image. Please try again.");
+    }
+  };
+
+  const handleFilesSelected = (fileList) => {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    if (files.length > 1) {
+      setUploadError("Only 1 reference photo can be uploaded.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    const file = files[0];
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setUploadError("Only JPG, PNG, or WebP images are allowed.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setUploadError("Image must be 5 MB or smaller.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    startUpload(file);
+  };
 
   const handleCustomOrderSubmit = async (e) => {
     e.preventDefault();
@@ -65,7 +225,7 @@ export const CustomOrderPage = () => {
       setColors("");
       setBudget("");
       setDeadline("");
-      setReferenceUrl("");
+      handleRemoveImage();
       navigate("/customer/dashboard");
     } finally {
       setIsSubmitting(false);
@@ -188,21 +348,119 @@ export const CustomOrderPage = () => {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Reference Image URL"
-                placeholder="Paste Pinterest or Unsplash URL..."
-                value={referenceUrl}
-                onChange={(e) => setReferenceUrl(e.target.value)}
-              />
+            <Input
+              label="Target Deadline / Date"
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              required
+            />
 
-              <Input
-                label="Target Deadline / Date"
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                required
-              />
+            <div className="space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-light-text-muted block">
+                Reference Photo
+              </span>
+
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  handleFilesSelected(e.dataTransfer?.files);
+                }}
+                className="space-y-3"
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => handleFilesSelected(e.target.files)}
+                  className="sr-only"
+                  aria-label="Add a reference photo (optional)"
+                />
+
+                {!previewUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className={cn(
+                      "w-full min-h-[120px] rounded-[20px] border-2 border-dashed px-4 py-6 flex flex-col items-center justify-center gap-1.5 text-center transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-cherry focus-visible:outline-offset-3",
+                      isDragging
+                        ? "border-cherry bg-blush-soft/70 dark:bg-dark-bg"
+                        : "border-cherry/33 dark:border-dark-border bg-ivory/70 hover:bg-blush-soft/40 dark:bg-dark-bg/50 dark:hover:bg-dark-bg",
+                    )}
+                  >
+                    <FiUploadCloud size={26} className="text-cherry dark:text-[#f27a8b]" />
+                    <span className="text-sm font-bold text-light-text-main">
+                      Add a reference photo (optional)
+                    </span>
+                    <span className="text-xs text-light-text-muted">
+                      JPG, PNG or WebP, up to 5 MB
+                    </span>
+                  </button>
+                ) : (
+                  <div className="rounded-[20px] border-2 border-dashed border-cherry/33 dark:border-dark-border bg-ivory/70 dark:bg-dark-bg/50 p-3 sm:p-4 flex flex-wrap items-center gap-3">
+                    <img
+                      src={previewUrl}
+                      alt="Selected reference preview"
+                      className="w-20 h-20 rounded-[14px] object-cover border-2 border-dashed border-cherry/33 dark:border-dark-border shrink-0"
+                    />
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <p className="text-sm font-bold text-light-text-main truncate">
+                        {selectedFile?.name || "Reference photo"}
+                      </p>
+                      {uploadStatus === "uploading" && (
+                        <div className="space-y-1">
+                          <div className="h-2 w-full rounded-full bg-oat dark:bg-dark-surface overflow-hidden">
+                            <div
+                              className="h-full bg-cherry transition-all duration-200"
+                              style={{ width: `${Math.max(uploadProgress, 8)}%` }}
+                            />
+                          </div>
+                          <p className="text-xs font-semibold text-light-text-muted">
+                            Uploading… {uploadProgress}%
+                          </p>
+                        </div>
+                      )}
+                      {uploadStatus === "uploaded" && (
+                        <p className="text-xs font-bold text-walnut dark:text-dark-text-main">
+                          Uploaded and attached
+                        </p>
+                      )}
+                      {uploadStatus === "error" && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => selectedFile && startUpload(selectedFile)}
+                            className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-cherry hover:bg-cherry-deep text-ivory text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            <FiRotateCw size={13} />
+                            <span>Retry</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      aria-label="Remove image"
+                      className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full border-2 border-walnut/20 dark:border-dark-border text-light-text-main hover:bg-cherry hover:text-ivory hover:border-cherry transition-colors cursor-pointer shrink-0"
+                    >
+                      <FiX size={18} />
+                    </button>
+                  </div>
+                )}
+
+                {uploadError && (
+                  <p role="alert" className="text-xs font-bold text-cherry dark:text-[#f27a8b]">
+                    {uploadError}
+                  </p>
+                )}
+              </div>
             </div>
 
             <Input
@@ -221,7 +479,14 @@ export const CustomOrderPage = () => {
               required
             />
 
-            <Button type="submit" variant="primary" fullWidth size="lg" loading={isSubmitting}>
+            <Button
+              type="submit"
+              variant="primary"
+              fullWidth
+              size="lg"
+              loading={isSubmitting}
+              disabled={isSubmitting || uploadStatus === "uploading"}
+            >
               Submit Stitch Request
             </Button>
           </form>
